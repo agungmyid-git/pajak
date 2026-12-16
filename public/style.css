@@ -77,7 +77,21 @@ body {
   margin-left: auto; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; cursor: pointer;
   background: #fff; color: var(--hero-a); font: inherit; font-size: 14px; font-weight: 700;
 }
-.install:not([hidden]) + .theme { margin-left: 0; }
+.support {
+  margin-left: auto; height: 38px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,.14); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.support span { color: #ff8fa3; }
+.support:hover { background: rgba(255,255,255,.22); }
+.support:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.support ~ .install, .support ~ .theme { margin-left: 0; }
+.install { white-space: nowrap; }
+@media (max-width: 420px) {
+  .brand { gap: 8px; }
+  .support, .install { padding: 0 11px; font-size: 13px; }
+  .brand:has(.install:not([hidden])) .brand-name { display: none; }
+}
 .theme:hover { background: rgba(255,255,255,.22); }
 .hero h1 { font-size: clamp(28px, 4.4vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 12px; }
 .lead { color: rgba(255,255,255,.82); font-size: 16.5px; margin: 0 0 18px; max-width: 680px; }
