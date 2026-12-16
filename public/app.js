@@ -354,7 +354,7 @@
     return e;
   }
 
-  const TAB_SUB = { pph21: "Karyawan", pph23: "Jasa & sewa", pph42: "Final", pph22: "Impor & beli", pph15: "Pelayaran", badan: "Perusahaan", ppn: "Tarif 12%", ppnbm: "Barang mewah" };
+  const TAB_SUB = { pph21: "Karyawan", pph23: "Jasa & sewa", pph42: "Final", pph22: "Impor & beli", pph15: "Pelayaran", badan: "Perusahaan", ppn: "Tarif 12%", ppnbm: "Brg. mewah" };
   const TOOLS = [];
   const allViews = () => [...MODULES, ...TOOLS];
   const isTool = (m) => TOOLS.includes(m);

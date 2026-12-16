@@ -297,7 +297,7 @@
   }
 
   window.App.registerTool({ id: "setahun", label: "Simulasi", sub: "Gaji setahun", render: renderSim });
-  window.App.registerTool({ id: "massal", label: "Massal", sub: "Banyak pegawai", render: renderBulk });
+  window.App.registerTool({ id: "massal", label: "Massal", sub: "Excel / CSV", render: renderBulk });
   window.App.registerTool({ id: "kalender", label: "Kalender", sub: "Jatuh tempo", render: renderCal });
   window.App.registerTool({ id: "riwayat", label: "Riwayat", sub: "Tersimpan", render: renderHistory });
 
