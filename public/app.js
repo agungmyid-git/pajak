@@ -355,13 +355,21 @@
   }
 
   const TAB_SUB = { pph21: "Karyawan", pph23: "Jasa & sewa", pph42: "Final", pph22: "Impor & beli", pph15: "Pelayaran", badan: "Perusahaan", ppn: "Tarif 12%", ppnbm: "Barang mewah" };
+  const TOOLS = [];
+  const allViews = () => [...MODULES, ...TOOLS];
+  const isTool = (m) => TOOLS.includes(m);
+  function go(m) { current = m; if (location.hash.slice(1) !== m.id) history.replaceState(null, "", "#" + m.id); renderAll(); }
   function renderTabs() {
+    const mk = (m) => el("button", { type: "button", role: "tab", "aria-selected": String(m === current), onclick: () => go(m) },
+      el("span", { class: "t" }, m.label), el("span", { class: "s" }, m.sub || TAB_SUB[m.id] || ""));
     const nav = $("#tabs");
     nav.innerHTML = "";
-    for (const m of MODULES) {
-      nav.append(el("button", { type: "button", role: "tab", "aria-selected": String(m === current), onclick: () => { current = m; location.hash = m.id; renderAll(); } },
-        el("span", { class: "t" }, m.label), el("span", { class: "s" }, TAB_SUB[m.id] || "")));
-    }
+    MODULES.forEach(m => nav.append(mk(m)));
+    const tools = $("#tools");
+    tools.innerHTML = "";
+    TOOLS.forEach(m => tools.append(mk(m)));
+    const sel = nav.querySelector('[aria-selected="true"]') || tools.querySelector('[aria-selected="true"]');
+    sel?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function renderForm() {
@@ -484,7 +492,15 @@
     $("#splitNetLabel").textContent = `${sp.netLabel || "Diterima bersih"} ${pct(Math.round((100 - share) * 100) / 100)}`;
   }
 
-  function renderAll() { renderTabs(); renderForm(); renderResult(); }
+  function renderAll() {
+    renderTabs();
+    const tool = isTool(current);
+    $("#calcView").hidden = tool;
+    $("#toolView").hidden = !tool;
+    document.body.classList.toggle("tool-mode", tool);
+    if (tool) { const v = $("#toolView"); v.innerHTML = ""; current.render(v); }
+    else { renderForm(); renderResult(); }
+  }
 
   function toast(msg) {
     const t = $("#toast");
@@ -511,6 +527,56 @@
 
   $("#reset").addEventListener("click", () => { state[current.id] = {}; renderAll(); });
 
+  // ---------- riwayat ----------
+  const HKEY = "riwayat-v1";
+  const loadHistory = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (_) { return []; } };
+  const saveHistory = (h) => localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 100)));
+  $("#save").addEventListener("click", () => {
+    if (!lastResult || lastResult.r.error) return;
+    const { mod, v, r } = lastResult;
+    const h = loadHistory();
+    h.unshift({
+      id: Date.now(), at: new Date().toISOString(), mod: mod.id, label: mod.label,
+      desc: mod.describe ? mod.describe(v) : (v.jenis ? ({ bulanan: "Bulanan (TER)", final: "Final", tidakfinal: "Tidak final", tahunan: "Tahunan" })[v.jenis] : ""),
+      hero: r.hero || r.total, total: r.total, rows: r.rows, state: { ...(state[mod.id] || {}) }
+    });
+    saveHistory(h);
+    toast("Tersimpan di riwayat");
+  });
+
+  // ---------- cetak / PDF ----------
+  function printDoc({ title, subtitle, rows = [], total, table, note }) {
+    const meta = JSON.parse(localStorage.getItem("cetak-meta") || "{}");
+    const dlg = $("#printDialog");
+    for (const k of ["pemotong", "penerima", "idPenerima", "masa"]) dlg.querySelector(`[name=${k}]`).value = meta[k] || "";
+    dlg.onclose = () => {
+      if (dlg.returnValue !== "ok") return;
+      const m = {};
+      for (const k of ["pemotong", "penerima", "idPenerima", "masa"]) m[k] = dlg.querySelector(`[name=${k}]`).value.trim();
+      localStorage.setItem("cetak-meta", JSON.stringify(m));
+      const area = $("#printArea");
+      area.innerHTML = "";
+      const metaRows = [["Pemotong / pemberi penghasilan", m.pemotong], ["Penerima penghasilan", m.penerima], ["NPWP / NIK penerima", m.idPenerima], ["Masa / tanggal", m.masa]].filter(x => x[1]);
+      area.append(...[
+        el("div", { class: "p-head" },
+          el("div", {}, el("div", { class: "p-title" }, "Ringkasan Perhitungan Pajak"), el("div", { class: "p-sub" }, title + (subtitle ? " · " + subtitle : ""))),
+          el("div", { class: "p-date" }, "Dibuat " + new Date().toLocaleString("id-ID", { dateStyle: "long", timeStyle: "short" }))),
+        metaRows.length ? el("table", { class: "p-meta" }, metaRows.map(([k, val]) => el("tr", {}, el("th", {}, k), el("td", {}, val)))) : null,
+        rows.length ? el("table", { class: "p-rows" }, rows.map(([k, val, kind]) => el("tr", { class: kind === "tax" ? "tax" : "" }, el("td", {}, k), el("td", {}, val))),
+          total ? el("tr", { class: "total" }, el("td", {}, total[0]), el("td", {}, total[1])) : null) : null,
+        table || null,
+        note ? el("p", { class: "p-note" }, note) : null,
+        el("p", { class: "p-foot" }, "Dokumen ini adalah hasil simulasi dari pajak.agung.my.id, bukan bukti potong resmi. Bukti potong resmi diterbitkan oleh pemotong melalui Coretax DJP.")].filter(Boolean));
+      setTimeout(() => window.print(), 50);
+    };
+    dlg.showModal();
+  }
+  $("#print").addEventListener("click", () => {
+    if (!lastResult || lastResult.r.error) return;
+    const { mod, v, r } = lastResult;
+    printDoc({ title: mod.label, subtitle: mod.describe ? mod.describe(v) : "", rows: r.rows, total: r.total, note: r.formula });
+  });
+
   // tema terang/gelap
   const root = document.documentElement;
   const themeBtn = $("#theme");
@@ -536,11 +602,20 @@
     new IntersectionObserver(([e]) => dock.classList.toggle("hide", e.isIntersecting), { threshold: 0.15 }).observe($("#result"));
   }
 
-  const fromHash = MODULES.find(m => m.id === location.hash.slice(1));
-  if (fromHash) current = fromHash;
   window.addEventListener("hashchange", () => {
-    const m = MODULES.find(x => x.id === location.hash.slice(1));
+    const m = allViews().find(x => x.id === location.hash.slice(1));
     if (m && m !== current) { current = m; renderAll(); }
   });
-  renderAll();
+
+  // API untuk tools.js
+  window.App = {
+    el, fmt, rp, pct, parseMoney, parseNum, toast, printDoc, loadHistory, saveHistory, PTKP_OPTS, BULAN, formatMoneyInput,
+    registerTool: (t) => TOOLS.push(t),
+    open: (modId, st) => { const m = MODULES.find(x => x.id === modId); if (!m) return; state[modId] = { ...st }; go(m); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const fromHash = allViews().find(m => m.id === location.hash.slice(1));
+    if (fromHash) current = fromHash;
+    renderAll();
+  });
 })();

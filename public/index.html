@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#e6f0ef">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b6e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3E%25%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pajak">
 <link rel="stylesheet" href="style.css">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -17,6 +21,7 @@
     <div class="brand">
       <span class="logo" aria-hidden="true">%</span>
       <span class="brand-name">Kalkulator Pajak</span>
+      <button type="button" class="install" id="install" hidden>Pasang aplikasi</button>
       <button type="button" class="theme" id="theme" aria-label="Ganti tema">☾</button>
     </div>
     <h1>Hitung pajak Anda dalam hitungan detik</h1>
@@ -25,14 +30,19 @@
       <li>Tarif TER PP 58/2023</li>
       <li>Tanpa captcha</li>
       <li>Hasil langsung</li>
+      <li>Bisa offline</li>
     </ul>
   </div>
 </header>
 
 <main>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Jenis pajak"></nav>
+  <div class="navs">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Jenis pajak"></nav>
+    <nav class="tabs tools" id="tools" role="tablist" aria-label="Alat"></nav>
+  </div>
 
-  <div class="layout">
+  <div id="toolView" hidden></div>
+  <div class="layout" id="calcView">
     <section class="card form-card">
       <h2 id="title"></h2>
       <p class="intro" id="intro"></p>
@@ -53,8 +63,10 @@
       <div class="line total"><span id="totalLabel"></span><strong id="totalValue"></strong></div>
       <div class="formula" id="formula"></div>
       <div class="actions">
-        <button type="button" class="btn primary" id="copy">Salin hasil</button>
-        <button type="button" class="btn" id="reset">Reset</button>
+        <button type="button" class="btn primary" id="save">Simpan</button>
+        <button type="button" class="btn" id="print">Cetak / PDF</button>
+        <button type="button" class="btn" id="copy">Salin</button>
+        <button type="button" class="btn ghost" id="reset">Reset</button>
       </div>
     </section>
   </div>
@@ -70,8 +82,31 @@
   <strong id="dockValue">Rp 0</strong>
 </button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="printDialog" class="dialog">
+  <form method="dialog">
+    <h2>Cetak / simpan PDF</h2>
+    <p class="intro">Isian berikut opsional dan akan muncul di dokumen. Pilih “Simpan sebagai PDF” di jendela cetak untuk mengunduh.</p>
+    <div class="field"><label for="pm1">Pemotong / pemberi penghasilan</label><input id="pm1" name="pemotong" autocomplete="organization"></div>
+    <div class="field"><label for="pm2">Penerima penghasilan</label><input id="pm2" name="penerima" autocomplete="name"></div>
+    <div class="field"><label for="pm3">NPWP / NIK penerima</label><input id="pm3" name="idPenerima" inputmode="numeric"></div>
+    <div class="field"><label for="pm4">Masa pajak / tanggal</label><input id="pm4" name="masa" placeholder="mis. Desember 2026"></div>
+    <div class="actions">
+      <button value="ok" class="btn primary">Cetak</button>
+      <button value="cancel" class="btn" formnovalidate>Batal</button>
+    </div>
+  </form>
+</dialog>
+<div id="printArea" class="print-area"></div>
 <script src="data.js"></script>
 <script src="calc.js"></script>
 <script src="app.js"></script>
+<script src="tools.js"></script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js");
+let installEvt;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; document.getElementById("install").hidden = false; });
+document.getElementById("install").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; document.getElementById("install").hidden = true; });
+</script>
 </body>
 </html>

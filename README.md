@@ -12,7 +12,15 @@ Cakupan:
 - **PPh Badan**: Pasal 31E (fasilitas 50%), Pasal 17 ayat (1) huruf b, Pasal 17 ayat (2b).
 - **PPN** (12%, DPP nilai lain 11/12) dan **PPnBM**.
 
-Struktur: `public/data.js` (tabel tarif), `public/calc.js` (fungsi hitung), `public/app.js` (tampilan).
+Alat tambahan:
+
+- **Simulasi gaji setahun**: PPh 21 dan take home Januari–Desember, termasuk THR, bonus, BPJS; Desember dihitung ulang dengan Pasal 17.
+- **PPh 21 massal**: tempel dari Excel atau unggah CSV (Nama, PTKP, Bruto), unduh hasil CSV.
+- **Kalender jatuh tempo** (PMK 81/2024), unduh ke kalender (.ics).
+- **Riwayat** hitungan tersimpan di browser, **Cetak/PDF** ringkasan perhitungan.
+- **PWA**: bisa dipasang di HP dan dipakai offline (`public/sw.js`, naikkan `VERSION` tiap rilis).
+
+Struktur: `public/data.js` (tabel tarif), `public/calc.js` (fungsi hitung), `public/app.js` (tampilan), `public/tools.js` (alat tambahan).
 
 ## Tes
 
