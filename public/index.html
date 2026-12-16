@@ -3,284 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kalkulator PPh 21 &amp; PPh 23</title>
-<meta name="description" content="Hitung PPh 21 dan PPh 23 dari nilai bruto (gross) atau cari bruto dari nilai bersih (gross up).">
+<title>Kalkulator Pajak: PPh 21, PPh 23, PPh 4(2), PPN</title>
+<meta name="description" content="Hitung PPh 21 (TER PP 58/2023), PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM. Mendukung gross dan gross up.">
 <meta name="theme-color" content="#eaf2f2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b6e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3E%25%3C/text%3E%3C/svg%3E">
-<style>
-  :root {
-    --bg: #eaf2f2;
-    --card: #ffffff;
-    --ink: #13292b;
-    --muted: #5d7274;
-    --line: #d5e0e1;
-    --field: #eef3f3;
-    --seg: #dfecee;
-    --accent: #0f6b6e;
-    --accent-ink: #ffffff;
-    --note: #e2eef0;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    line-height: 1.4;
-  }
-  main { max-width: 560px; margin: 0 auto; padding: 32px 20px 48px; }
-  h1 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.15; }
-  .lead { color: var(--muted); font-size: 17px; margin: 0 0 28px; }
-
-  .seg {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-    background: var(--seg); border-radius: 16px; padding: 4px; margin-bottom: 14px;
-  }
-  .seg button {
-    appearance: none; border: 0; background: transparent; cursor: pointer;
-    font: inherit; font-size: 17px; font-weight: 600; color: var(--muted);
-    padding: 13px 8px; border-radius: 12px; transition: background .15s, color .15s, box-shadow .15s;
-  }
-  .seg button[aria-pressed="true"] {
-    background: var(--card); color: var(--ink);
-    box-shadow: 0 1px 3px rgba(19,41,43,.12);
-  }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
-    padding: 24px 22px; margin-top: 8px;
-  }
-  .inputs { display: grid; grid-template-columns: 1fr 140px; gap: 14px; }
-  label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
-  input {
-    width: 100%; font: inherit; font-size: 20px; color: var(--ink);
-    background: var(--field); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 14px; outline: none;
-  }
-  input::placeholder { color: #9aabad; }
-  input:focus { border-color: var(--accent); background: #fff; }
-  .hint { color: var(--muted); font-size: 14.5px; margin: 18px 0 18px; }
-
-  .rows { border-top: 1px solid var(--line); }
-  .row {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    padding: 15px 0; border-bottom: 1px dashed var(--line);
-  }
-  .row span:first-child { color: var(--muted); font-size: 16.5px; }
-  .row strong { font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
-  .row.total { border-bottom: 0; padding-top: 18px; }
-  .row.total span:first-child { color: var(--ink); font-weight: 700; }
-  .row.total strong { color: var(--accent); font-size: 28px; }
-
-  .formula {
-    background: var(--note); color: var(--muted); border-radius: 12px;
-    padding: 12px 14px; font-size: 14.5px; margin: 14px 0 18px; text-align: center;
-  }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .btn {
-    font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
-    padding: 13px 10px; border-radius: 12px; border: 1px solid var(--line);
-    background: #fff; color: var(--ink);
-  }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .btn:active { transform: translateY(1px); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 22px; }
-  .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
-    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px;
-    font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-  @media (max-width: 420px) {
-    main { padding-top: 24px; }
-    h1 { font-size: 28px; }
-    .inputs { grid-template-columns: 1fr 110px; }
-    .card { padding: 20px 18px; }
-  }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-  <h1>Kalkulator PPh 21 &amp; PPh 23</h1>
-  <p class="lead">Hitung dari nilai bruto (gross) atau cari bruto dari nilai bersih (gross up).</p>
+  <header>
+    <h1>Kalkulator Pajak</h1>
+    <p class="lead">PPh 21 dengan TER, PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM. Hitung dari bruto (gross) atau dari nilai bersih (gross up).</p>
+  </header>
 
-  <div class="seg" role="group" aria-label="Jenis pajak">
-    <button type="button" data-tax="21" aria-pressed="true">PPh 21</button>
-    <button type="button" data-tax="23" aria-pressed="false">PPh 23</button>
-  </div>
-  <div class="seg" role="group" aria-label="Metode">
-    <button type="button" data-mode="gross" aria-pressed="true">Gross</button>
-    <button type="button" data-mode="grossup" aria-pressed="false">Gross up</button>
-  </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Jenis pajak"></nav>
 
-  <section class="card">
-    <div class="inputs">
-      <div>
-        <label for="amount" id="amountLabel">Penghasilan bruto (Rp)</label>
-        <input id="amount" inputmode="numeric" autocomplete="off" placeholder="0">
+  <div class="layout">
+    <section class="card">
+      <h2 id="title"></h2>
+      <p class="intro" id="intro"></p>
+      <form id="form" onsubmit="return false" novalidate></form>
+    </section>
+
+    <section class="card result" aria-live="polite">
+      <h2>Hasil penghitungan</h2>
+      <p class="objek" id="objek" hidden></p>
+      <div id="rows" class="rows"></div>
+      <div class="line total"><span id="totalLabel"></span><strong id="totalValue"></strong></div>
+      <div class="formula" id="formula"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="copy">Salin hasil</button>
+        <button type="button" class="btn" id="reset">Reset</button>
       </div>
-      <div>
-        <label for="rate">Tarif (%)</label>
-        <input id="rate" inputmode="decimal" autocomplete="off">
-      </div>
-    </div>
-    <p class="hint" id="hint"></p>
+    </section>
+  </div>
 
-    <div class="rows">
-      <div class="row"><span>Penghasilan bruto</span><strong id="outBruto">Rp 0</strong></div>
-      <div class="row"><span id="taxLabel">PPh 21 (2,5%)</span><strong id="outTax">Rp 0</strong></div>
-      <div class="row total"><span>Diterima bersih</span><strong id="outNet">Rp 0</strong></div>
-    </div>
-
-    <div class="formula" id="formula"></div>
-
-    <div class="actions">
-      <button type="button" class="btn primary" id="copy">Salin hasil</button>
-      <button type="button" class="btn" id="reset">Reset</button>
-    </div>
-  </section>
-
-  <footer>Hasil dibulatkan ke rupiah terdekat. Tarif dapat diubah sesuai ketentuan yang berlaku.</footer>
+  <footer>
+    Hasil bersifat simulasi dan dibulatkan ke bawah per rupiah. Dasar: UU PPh s.t.d.t.d. UU HPP, PP 58/2023, PMK 168/2023, PP 68/2009, PMK 131/2024.
+    Bukan situs resmi Direktorat Jenderal Pajak.
+  </footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script>
-(() => {
-  const DEFAULT_RATE = { "21": "2,5", "23": "2" };
-  const state = { tax: "21", mode: "gross", rates: { ...DEFAULT_RATE } };
-
-  const $ = (id) => document.getElementById(id);
-  const amountEl = $("amount"), rateEl = $("rate");
-
-  const fmtInt = (n) => Math.round(n).toLocaleString("id-ID");
-  const rp = (n) => (n < 0 ? "-Rp " : "Rp ") + fmtInt(Math.abs(n));
-  const fmtRate = (s) => {
-    const v = parseRate(s);
-    return v.toLocaleString("id-ID", { maximumFractionDigits: 4 });
-  };
-  const parseAmount = (s) => Number(String(s).replace(/\D/g, "")) || 0;
-  function parseRate(s) {
-    const v = parseFloat(String(s).replace(/\./g, "").replace(",", "."));
-    return isFinite(v) ? v : 0;
-  }
-
-  function formatAmountInput() {
-    const raw = amountEl.value;
-    const caret = amountEl.selectionStart ?? raw.length;
-    const digitsBefore = raw.slice(0, caret).replace(/\D/g, "").length;
-    const digits = raw.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
-    const out = digits ? Number(digits).toLocaleString("id-ID") : "";
-    amountEl.value = out;
-    let pos = 0, seen = 0;
-    while (pos < out.length && seen < digitsBefore) { if (/\d/.test(out[pos])) seen++; pos++; }
-    try { amountEl.setSelectionRange(pos, pos); } catch (_) {}
-  }
-
-  function compute() {
-    const amount = parseAmount(amountEl.value);
-    const rate = parseRate(rateEl.value);
-    const t = rate / 100;
-    let bruto, tax, net;
-    if (state.mode === "gross") {
-      bruto = amount;
-      tax = Math.round(bruto * t);
-      net = bruto - tax;
-    } else {
-      net = amount;
-      bruto = t < 1 ? Math.round(net / (1 - t)) : 0;
-      tax = bruto - net;
-      if (t >= 1) { tax = 0; }
-    }
-    return { amount, rate, bruto, tax, net };
-  }
-
-  function render() {
-    document.querySelectorAll("[data-tax]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tax === state.tax));
-    document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
-
-    const r = compute();
-    const rateTxt = fmtRate(rateEl.value);
-    const name = "PPh " + state.tax;
-    const gross = state.mode === "gross";
-
-    $("amountLabel").textContent = gross ? "Penghasilan bruto (Rp)" : "Diterima bersih (Rp)";
-    $("hint").textContent = gross
-      ? "Pajak dipotong dari bruto, penerima menerima sisanya."
-      : "Masukkan nilai bersih yang ingin diterima, bruto dihitung naik (gross up).";
-    $("taxLabel").textContent = `${name} (${rateTxt}%)`;
-    $("outBruto").textContent = rp(r.bruto);
-    $("outTax").textContent = rp(r.tax);
-    $("outNet").textContent = rp(r.net);
-    $("formula").textContent = gross
-      ? `Pajak = bruto × ${rateTxt}%. Bersih = bruto − pajak.`
-      : `Bruto = bersih ÷ (1 − ${rateTxt}%). Pajak = bruto − bersih.`;
-    if (r.rate >= 100 && !gross) $("formula").textContent = "Tarif gross up harus di bawah 100%.";
-  }
-
-  document.querySelectorAll("[data-tax]").forEach(b => b.addEventListener("click", () => {
-    state.rates[state.tax] = rateEl.value;
-    state.tax = b.dataset.tax;
-    rateEl.value = state.rates[state.tax];
-    render();
-  }));
-  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
-    state.mode = b.dataset.mode;
-    render();
-  }));
-
-  amountEl.addEventListener("input", () => { formatAmountInput(); render(); });
-  rateEl.addEventListener("input", () => {
-    rateEl.value = rateEl.value.replace(/[^\d,\.]/g, "").replace(".", ",");
-    state.rates[state.tax] = rateEl.value;
-    render();
-  });
-  rateEl.addEventListener("blur", () => {
-    if (rateEl.value.trim() === "") rateEl.value = DEFAULT_RATE[state.tax];
-    state.rates[state.tax] = rateEl.value;
-    render();
-  });
-
-  $("reset").addEventListener("click", () => {
-    amountEl.value = "";
-    state.rates = { ...DEFAULT_RATE };
-    rateEl.value = state.rates[state.tax];
-    render();
-    amountEl.focus();
-  });
-
-  function toast(msg) {
-    const t = $("toast");
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1800);
-  }
-
-  $("copy").addEventListener("click", async () => {
-    const r = compute();
-    const rateTxt = fmtRate(rateEl.value);
-    const text = [
-      `PPh ${state.tax} — ${state.mode === "gross" ? "Gross" : "Gross up"}`,
-      `Penghasilan bruto: ${rp(r.bruto)}`,
-      `PPh ${state.tax} (${rateTxt}%): ${rp(r.tax)}`,
-      `Diterima bersih: ${rp(r.net)}`
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (_) {
-      const ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand("copy"); ta.remove();
-    }
-    toast("Hasil disalin");
-  });
-
-  rateEl.value = state.rates[state.tax];
-  render();
-})();
-</script>
+<script src="data.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -1,17 +1,28 @@
-# Kalkulator PPh 21 & PPh 23
+# Kalkulator Pajak
 
-Kalkulator sederhana untuk menghitung PPh 21 dan PPh 23.
+Kalkulator pajak Indonesia berbasis web statis. Live: https://pajak.agung.my.id
 
-- **Gross**: pajak = bruto × tarif, bersih = bruto − pajak.
-- **Gross up**: bruto = bersih ÷ (1 − tarif), pajak = bruto − bersih.
+Cakupan:
 
-Tarif bawaan: PPh 21 2,5%, PPh 23 2% (bisa diubah).
+- **PPh 21 Bulanan**: pegawai tetap dan pensiun berkala dengan tarif efektif (TER) kategori A/B/C (PP 58/2023), termasuk penghasilan lain di masa yang sama, gross dan gross up.
+- **PPh 21 Final**: pesangon dan pensiun/JHT/THT sekaligus (tarif berlapis PP 68/2009, kumulatif), honor APBN/APBD per golongan.
+- **PPh 21 Tidak Final**: pegawai tidak tetap (TER harian/bulanan), bukan pegawai (50% bruto × Pasal 17), komisaris tidak teratur, mantan pegawai, penarikan pensiun, peserta kegiatan.
+- **PPh 21 Tahunan / masa terakhir**: formulir A1 pegawai tetap dan pensiunan, setahun atau disetahunkan.
+- **PPh 23, PPh 4(2), PPh 22, PPh 15**: per kode objek pajak, gross/gross up, tarif tanpa NPWP.
+- **PPh Badan**: Pasal 31E (fasilitas 50%), Pasal 17 ayat (1) huruf b, Pasal 17 ayat (2b).
+- **PPN** (12%, DPP nilai lain 11/12) dan **PPnBM**.
 
-Live: https://pajak.agung.my.id
+Struktur: `public/data.js` (tabel tarif), `public/calc.js` (fungsi hitung), `public/app.js` (tampilan).
+
+## Tes
+
+```
+node tests/calc.test.js
+```
 
 ## Deploy
 
-Situs statis di `public/`, di-deploy sebagai Cloudflare Worker (static assets):
+Di-deploy sebagai Cloudflare Worker (static assets):
 
 ```
 npx wrangler deploy
