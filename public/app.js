@@ -38,6 +38,7 @@
     return {
       rows,
       total: ["Diterima bersih", rp(gross - tax)],
+      hero: [name, rp(tax)], split: { tax, net: gross - tax, taxLabel: name },
       formula: v.skema === "grossup"
         ? `Bruto = bersih ÷ (1 − ${pct(eff)}), lalu ${name} = bruto × ${pct(eff)}.`
         : `${name} = DPP × ${pct(eff)}. Bersih = DPP − ${name}.`
@@ -236,7 +237,7 @@
     rows.push(...info(gross));
     if (v.tanpaNpwp) rows.push(["Tanpa NPWP", "× 120%"]);
     rows.push([name, rp(tax), "tax"]);
-    return { rows, total: ["Diterima bersih", rp(gross - tax)], formula };
+    return { rows, total: ["Diterima bersih", rp(gross - tax)], hero: ["PPh 21", rp(tax)], split: { tax, net: gross - tax, taxLabel: "PPh 21" }, formula };
   }
 
   function computeTahunan(v) {
@@ -265,6 +266,7 @@
     return {
       rows,
       total: [label, rp(Math.abs(t.akhirMasa))],
+      hero: ["PPh 21 setahun", rp(t.terutang)], split: { tax: Math.max(0, t.terutang), net: Math.max(0, t.bruto - Math.max(0, t.terutang)), taxLabel: "PPh 21 setahun", netLabel: "Sisa penghasilan" },
       formula: "Neto = bruto − biaya jabatan/pensiun − iuran − zakat. PKP = neto setahun − PTKP. PPh setahun memakai tarif Pasal 17, lalu dikurangi PPh yang sudah dipotong dengan TER."
     };
   }
@@ -285,7 +287,7 @@
       rows.push(["PKP (dibulatkan ribuan)", rp(pkp)], ["Tarif", pct(rate)]);
       formula = `PPh Badan = PKP × ${pct(rate)}.`;
     }
-    return { rows, total: ["PPh Badan terutang", rp(tax)], formula };
+    return { rows, total: ["PPh Badan terutang", rp(tax)], hero: ["PPh Badan", rp(tax)], split: { tax, net: Math.max(0, pkp - tax), taxLabel: "PPh Badan", netLabel: "Laba setelah pajak" }, formula };
   }
 
   function computePpn(v) {
@@ -308,6 +310,7 @@
     return {
       rows,
       total: ["Harga termasuk PPN", rp(harga + ppn)],
+      hero: ["PPN", rp(ppn)], split: { tax: ppn, net: harga, taxLabel: "PPN", netLabel: "Harga jual" },
       formula: umum ? "PPN = 12% × (11/12 × harga jual), setara 11% dari harga jual." : "PPN = 12% × harga jual."
     };
   }
@@ -322,7 +325,7 @@
       rows.push(["PPN 12%", rp(ppn), "tax"]);
       total += ppn;
     }
-    return { rows, total: ["Harga termasuk pajak", rp(total)], formula: "PPnBM = DPP × tarif. PPN dan PPnBM dihitung dari DPP yang sama." };
+    return { rows, total: ["Harga termasuk pajak", rp(total)], hero: ["Total pajak", rp(total - v.harga)], split: { tax: total - v.harga, net: v.harga, taxLabel: "Pajak", netLabel: "Harga jual" }, formula: "PPnBM = DPP × tarif. PPN dan PPnBM dihitung dari DPP yang sama." };
   }
 
   // ---------- UI ----------
@@ -351,11 +354,13 @@
     return e;
   }
 
+  const TAB_SUB = { pph21: "Karyawan", pph23: "Jasa & sewa", pph42: "Final", pph22: "Impor & beli", pph15: "Pelayaran", badan: "Perusahaan", ppn: "Tarif 12%", ppnbm: "Barang mewah" };
   function renderTabs() {
     const nav = $("#tabs");
     nav.innerHTML = "";
     for (const m of MODULES) {
-      nav.append(el("button", { type: "button", role: "tab", "aria-selected": String(m === current), onclick: () => { current = m; location.hash = m.id; renderAll(); } }, m.label));
+      nav.append(el("button", { type: "button", role: "tab", "aria-selected": String(m === current), onclick: () => { current = m; location.hash = m.id; renderAll(); } },
+        el("span", { class: "t" }, m.label), el("span", { class: "s" }, TAB_SUB[m.id] || "")));
     }
   }
 
@@ -446,6 +451,9 @@
       $("#totalLabel").textContent = "";
       $("#totalValue").textContent = "";
       $("#formula").textContent = "";
+      $("#heroValue").textContent = "–";
+      $("#dockValue").textContent = "–";
+      $("#split").hidden = true;
       return;
     }
     const desc = mod.describe ? mod.describe(v) : "";
@@ -457,6 +465,23 @@
     $("#totalLabel").textContent = r.total[0];
     $("#totalValue").textContent = r.total[1];
     $("#formula").textContent = r.formula || "";
+    const hero = r.hero || r.total;
+    $("#heroLabel").textContent = hero[0];
+    $("#heroValue").textContent = hero[1];
+    $("#dockLabel").textContent = hero[0];
+    $("#dockValue").textContent = hero[1];
+    $("#dockSub").textContent = `${r.total[0]}: ${r.total[1]}`;
+    renderSplit(r.split);
+  }
+
+  function renderSplit(sp) {
+    const box = $("#split");
+    if (!sp || sp.tax + sp.net <= 0) { box.hidden = true; return; }
+    box.hidden = false;
+    const share = sp.tax / (sp.tax + sp.net) * 100;
+    $("#splitTax").style.width = Math.max(share, sp.tax > 0 ? 1.5 : 0) + "%";
+    $("#splitTaxLabel").textContent = `${sp.taxLabel} ${pct(Math.round(share * 100) / 100)}`;
+    $("#splitNetLabel").textContent = `${sp.netLabel || "Diterima bersih"} ${pct(Math.round((100 - share) * 100) / 100)}`;
   }
 
   function renderAll() { renderTabs(); renderForm(); renderResult(); }
@@ -485,6 +510,31 @@
   });
 
   $("#reset").addEventListener("click", () => { state[current.id] = {}; renderAll(); });
+
+  // tema terang/gelap
+  const root = document.documentElement;
+  const themeBtn = $("#theme");
+  const applyTheme = (t) => {
+    if (t) root.dataset.theme = t; else delete root.dataset.theme;
+    const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    themeBtn.setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+    themeBtn.textContent = dark ? "☀" : "☾";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0b1a1c" : "#e6f0ef";
+  };
+  applyTheme(localStorage.getItem("theme"));
+  themeBtn.addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    localStorage.setItem("theme", next);
+    applyTheme(next);
+  });
+
+  // ringkasan melayang di layar kecil, disembunyikan saat kartu hasil terlihat
+  const dock = $("#dock");
+  dock.addEventListener("click", () => $("#result").scrollIntoView({ behavior: "smooth", block: "start" }));
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => dock.classList.toggle("hide", e.isIntersecting), { threshold: 0.15 }).observe($("#result"));
+  }
 
   const fromHash = MODULES.find(m => m.id === location.hash.slice(1));
   if (fromHash) current = fromHash;
