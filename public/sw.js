@@ -1,8 +1,8 @@
 // Service worker: simpan file aplikasi agar bisa dipakai offline.
-const VERSION = "v8";
+const VERSION = "v9";
 const CACHE = "pajak-" + VERSION;
 const ASSETS = ["/", "/index.html", "/style.css", "/data.js", "/calc.js", "/app.js", "/tools.js", "/manifest.webmanifest",
-  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png", "/fonts/jakarta.woff2"];
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png", "/fonts/jakarta.woff2", "/favicon.ico", "/icons/favicon-32.png", "/icons/logo-64.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
