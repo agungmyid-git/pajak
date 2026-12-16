@@ -368,8 +368,6 @@
     const tools = $("#tools");
     tools.innerHTML = "";
     TOOLS.forEach(m => tools.append(mk(m)));
-    const sel = nav.querySelector('[aria-selected="true"]') || tools.querySelector('[aria-selected="true"]');
-    sel?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   function renderForm() {
@@ -585,7 +583,7 @@
     const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     themeBtn.setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
     themeBtn.textContent = dark ? "☀" : "☾";
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#0b1a1c" : "#e6f0ef";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0e0f1f" : "#4338ca";
   };
   applyTheme(localStorage.getItem("theme"));
   themeBtn.addEventListener("click", () => {

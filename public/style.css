@@ -1,46 +1,51 @@
+@font-face {
+  font-family: "Jakarta"; src: url("fonts/jakarta.woff2") format("woff2");
+  font-weight: 200 800; font-style: normal; font-display: swap;
+}
 :root {
-  --bg: #e6f0ef;
+  --bg: #f4f5fb;
   --card: #ffffff;
-  --ink: #102426;
-  --muted: #5a7073;
-  --line: #d6e2e2;
-  --field: #f1f6f6;
-  --field-line: #d3e0e0;
-  --seg: #e2eeee;
-  --accent: #0f6b6e;
-  --accent-2: #14918f;
+  --ink: #17163a;
+  --muted: #676a8a;
+  --line: #e4e5f1;
+  --field: #f6f7fc;
+  --field-line: #dfe1ef;
+  --seg: #eceefa;
+  --accent: #5146e5;
+  --accent-2: #19b88a;
   --accent-ink: #ffffff;
-  --tax: #e0703a;
-  --tax-soft: #fbe6da;
-  --note: #e8f2f1;
-  --danger: #b3412e;
-  --shadow: 0 1px 2px rgba(16,36,38,.05), 0 8px 24px -12px rgba(16,36,38,.18);
-  --hero-a: #0c5c5f;
-  --hero-b: #14918f;
+  --tax: #ff6b4a;
+  --tax-soft: #ffe9e3;
+  --note: #f1f0ff;
+  --danger: #d6345b;
+  --shadow: 0 1px 2px rgba(23,22,58,.05), 0 10px 30px -14px rgba(60,50,160,.28);
+  --hero-a: #4338ca;
+  --hero-b: #7c3aed;
+  --hero-c: #ec4899;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0b1a1c; --card: #11262a; --ink: #e5f1f0; --muted: #93abad; --line: #22393c;
-    --field: #0e2124; --field-line: #2a4447; --seg: #0e2124; --accent: #3cc2b8; --accent-2: #2aa59d;
-    --accent-ink: #062022; --tax: #f08a55; --tax-soft: #3a2519; --note: #0f2427; --danger: #ff8a73;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
-    --hero-a: #0a3d40; --hero-b: #0f5d5c; color-scheme: dark;
+    --bg: #0e0f1f; --card: #171930; --ink: #eceeff; --muted: #9a9dc2; --line: #282b4a;
+    --field: #12142a; --field-line: #2d3054; --seg: #12142a; --accent: #8b84ff; --accent-2: #2dd4a7;
+    --accent-ink: #0e0f1f; --tax: #ff8a6b; --tax-soft: #3a1f22; --note: #1c1d3a; --danger: #ff7a98;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 34px -16px rgba(0,0,0,.7);
+    --hero-a: #2b2390; --hero-b: #4c1d95; --hero-c: #9d174d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0b1a1c; --card: #11262a; --ink: #e5f1f0; --muted: #93abad; --line: #22393c;
-  --field: #0e2124; --field-line: #2a4447; --seg: #0e2124; --accent: #3cc2b8; --accent-2: #2aa59d;
-  --accent-ink: #062022; --tax: #f08a55; --tax-soft: #3a2519; --note: #0f2427; --danger: #ff8a73;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -14px rgba(0,0,0,.6);
-  --hero-a: #0a3d40; --hero-b: #0f5d5c; color-scheme: dark;
+  --bg: #0e0f1f; --card: #171930; --ink: #eceeff; --muted: #9a9dc2; --line: #282b4a;
+  --field: #12142a; --field-line: #2d3054; --seg: #12142a; --accent: #8b84ff; --accent-2: #2dd4a7;
+  --accent-ink: #0e0f1f; --tax: #ff8a6b; --tax-soft: #3a1f22; --note: #1c1d3a; --danger: #ff7a98;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 34px -16px rgba(0,0,0,.7);
+  --hero-a: #2b2390; --hero-b: #4c1d95; --hero-c: #9d174d; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg); color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Jakarta", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased; line-height: 1.45;
   transition: background .2s;
 }
@@ -48,8 +53,9 @@ body {
 /* ---------- hero ---------- */
 .hero {
   background:
-    radial-gradient(1200px 400px at 90% -20%, rgba(255,255,255,.14), transparent 60%),
-    linear-gradient(135deg, var(--hero-a), var(--hero-b));
+    radial-gradient(900px 380px at 95% -10%, color-mix(in srgb, var(--hero-c) 70%, transparent), transparent 65%),
+    radial-gradient(700px 300px at -10% 120%, rgba(45,212,167,.35), transparent 60%),
+    linear-gradient(120deg, var(--hero-a), var(--hero-b));
   color: #fff; padding: 18px 20px 76px;
 }
 .hero-in { max-width: 1080px; margin: 0 auto; }
@@ -71,7 +77,7 @@ body {
 }
 .install:not([hidden]) + .theme { margin-left: 0; }
 .theme:hover { background: rgba(255,255,255,.22); }
-.hero h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 12px; max-width: 760px; }
+.hero h1 { font-size: clamp(28px, 4.4vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 12px; max-width: 760px; }
 .lead { color: rgba(255,255,255,.82); font-size: 16.5px; margin: 0 0 18px; max-width: 680px; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
 .chips li {
@@ -82,25 +88,24 @@ body {
 main { max-width: 1080px; margin: -52px auto 0; padding: 0 20px 48px; position: relative; }
 
 /* ---------- tabs ---------- */
-.navs { display: flex; gap: 10px; margin-bottom: 16px; align-items: stretch; }
-.navs .tabs { margin: 0; min-width: 0; }
-.navs .tabs:first-child { flex: 1 1 auto; }
-.tabs.tools { flex: 0 1 auto; }
-.tabs.tools button[aria-selected="true"] { background: var(--tax); color: #fff; }
-@media (max-width: 1060px) { .navs { flex-direction: column; } .tabs.tools { flex: 1 1 auto; } }
+.navs { display: grid; gap: 10px; margin-bottom: 16px; }
 .tabs {
-  display: flex; gap: 6px; padding: 6px; border-radius: 18px; background: var(--card);
-  box-shadow: var(--shadow); overflow-x: auto; scrollbar-width: none; margin-bottom: 16px;
-  scroll-snap-type: x proximity;
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 5px;
+  border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
 }
-.tabs::-webkit-scrollbar { display: none; }
+.tabs.tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabs.tools button[aria-selected="true"] { background: var(--tax); color: #fff; }
+@media (max-width: 760px) {
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .tabs button {
-  flex: 1 0 auto; appearance: none; border: 0; background: transparent; cursor: pointer;
-  font: inherit; color: var(--muted); padding: 9px 14px; border-radius: 13px; text-align: left;
-  display: flex; flex-direction: column; gap: 1px; scroll-snap-align: start; transition: background .15s, color .15s;
+  appearance: none; border: 0; background: transparent; cursor: pointer; min-width: 0;
+  font: inherit; color: var(--muted); padding: 9px 4px; border-radius: 13px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; transition: background .15s, color .15s;
 }
-.tabs button .t { font-size: 15px; font-weight: 700; white-space: nowrap; }
-.tabs button .s { font-size: 11.5px; white-space: nowrap; opacity: .85; }
+.tabs button .t { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+.tabs button .s { font-size: 11px; white-space: nowrap; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 380px) { .tabs button .t { font-size: 13.5px; } .tabs button .s { font-size: 10px; } }
 .tabs button:hover { background: var(--seg); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 
@@ -282,8 +287,8 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   body { background: #fff !important; color: #000; }
   body > *:not(.print-area) { display: none !important; }
   .print-area { display: block !important; font-size: 11pt; color: #000; }
-  .p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f6b6e; padding-bottom: 8px; margin-bottom: 14px; }
-  .p-title { font-size: 18pt; font-weight: 800; color: #0f6b6e; }
+  .p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #4338ca; padding-bottom: 8px; margin-bottom: 14px; }
+  .p-title { font-size: 18pt; font-weight: 800; color: #4338ca; }
   .p-sub { font-size: 10.5pt; color: #333; }
   .p-date { font-size: 9pt; color: #555; }
   .print-area table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
@@ -296,6 +301,6 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   .print-area .table-wrap { border: 0; }
   .print-area table.data { font-size: 9.5pt; }
   .print-area table.data th, .print-area table.data td { border-bottom: 1px solid #bbb; padding: 4px 6px; background: none !important; color: #000; }
-  .p-note { font-size: 9.5pt; color: #333; background: #f1f6f6; padding: 8px 10px; border-left: 3px solid #0f6b6e; }
+  .p-note { font-size: 9.5pt; color: #333; background: #f1f0ff; padding: 8px 10px; border-left: 3px solid #4338ca; }
   .p-foot { font-size: 8.5pt; color: #666; margin-top: 18px; border-top: 1px solid #ccc; padding-top: 6px; }
 }
