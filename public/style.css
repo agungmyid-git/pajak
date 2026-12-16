@@ -65,7 +65,7 @@ body {
 .home { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: 10px; }
 .home:hover .brand-name { opacity: .85; }
 .home:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.logo { width: 34px; height: 34px; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,.18)); }
+.logo { width: 34px; height: 34px; display: block; border-radius: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.35); filter: drop-shadow(0 2px 6px rgba(0,0,0,.18)); }
 .brand-name { font-weight: 700; font-size: 16px; letter-spacing: .01em; }
 .theme {
   margin-left: auto; width: 38px; height: 38px; border-radius: 12px; border: 0; cursor: pointer;
