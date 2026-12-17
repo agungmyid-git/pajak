@@ -595,6 +595,9 @@
 
   // ringkasan melayang di layar kecil, disembunyikan saat kartu hasil terlihat
   const dock = $("#dock");
+  const topbar = $("#topbar");
+  const onScroll = () => topbar.classList.toggle("scrolled", window.scrollY > 8);
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   dock.addEventListener("click", () => $("#result").scrollIntoView({ behavior: "smooth", block: "start" }));
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => dock.classList.toggle("hide", e.isIntersecting), { threshold: 0.15 }).observe($("#result"));

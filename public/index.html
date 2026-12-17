@@ -26,17 +26,19 @@
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
+<div class="topbar" id="topbar">
+  <div class="brand">
+    <a class="home" href="/" title="Ke halaman awal">
+      <img class="logo" src="icons/logo-64.png" width="34" height="34" alt="">
+      <span class="brand-name">Kalkulator Pajak</span>
+    </a>
+    <a class="support" href="https://saweria.co/agungmyid" target="_blank" rel="noopener" title="Dukung pengembangan lewat Saweria"><span aria-hidden="true">♥</span> Dukung</a>
+    <button type="button" class="install" id="install" hidden>Pasang aplikasi</button>
+    <button type="button" class="theme" id="theme" aria-label="Ganti tema">☾</button>
+  </div>
+</div>
 <header class="hero">
   <div class="hero-in">
-    <div class="brand">
-      <a class="home" href="/" title="Ke halaman awal">
-        <img class="logo" src="icons/logo-64.png" width="34" height="34" alt="">
-        <span class="brand-name">Kalkulator Pajak</span>
-      </a>
-      <a class="support" href="https://saweria.co/agungmyid" target="_blank" rel="noopener" title="Dukung pengembangan lewat Saweria"><span aria-hidden="true">♥</span> Dukung</a>
-      <button type="button" class="install" id="install" hidden>Pasang aplikasi</button>
-      <button type="button" class="theme" id="theme" aria-label="Ganti tema">☾</button>
-    </div>
     <h1>Hitung pajak Anda dalam hitungan detik</h1>
     <p class="lead">PPh 21 dengan TER, PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM.<br> Dari bruto (gross) atau dari nilai bersih (gross up).</p>
     <ul class="chips" aria-label="Keunggulan">
