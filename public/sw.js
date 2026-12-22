@@ -1,7 +1,7 @@
 // Service worker: simpan file aplikasi agar bisa dipakai offline.
-const VERSION = "v14";
+const VERSION = "v15";
 const CACHE = "pajak-" + VERSION;
-const ASSETS = ["/", "/index.html", "/style.css", "/data.js", "/calc.js", "/app.js", "/tools.js", "/manifest.webmanifest",
+const ASSETS = ["/", "/index.html", "/style.css", "/data.js", "/calc.js", "/libur.js", "/xlsx.js", "/massal.js", "/app.js", "/tools.js", "/manifest.webmanifest", "/template-pph21-massal.xlsx",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png", "/fonts/jakarta.woff2", "/favicon.ico", "/icons/favicon-32.png", "/icons/logo-64.png"];
 
 self.addEventListener("install", (e) => {

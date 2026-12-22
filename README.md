@@ -15,17 +15,20 @@ Cakupan:
 Alat tambahan:
 
 - **Simulasi gaji setahun**: PPh 21 dan take home Januari–Desember, termasuk THR, bonus, BPJS; Desember dihitung ulang dengan Pasal 17.
-- **PPh 21 massal**: tempel dari Excel atau unggah CSV (Nama, PTKP, Bruto), unduh hasil CSV.
-- **Kalender jatuh tempo** (PMK 81/2024), unduh ke kalender (.ics).
+- **PPh 21 massal**: unggah .xlsx/CSV atau tempel dari Excel (Nama, PTKP, Bruto, NPWP), unduh hasil CSV. Template: `public/template-pph21-massal.xlsx`.
+- **Kalender jatuh tempo** (PMK 81/2024), memperhitungkan libur nasional dan cuti bersama, unduh ke kalender (.ics).
 - **Riwayat** hitungan tersimpan di browser, **Cetak/PDF** ringkasan perhitungan.
 - **PWA**: bisa dipasang di HP dan dipakai offline (`public/sw.js`, naikkan `VERSION` tiap rilis).
 
-Struktur: `public/data.js` (tabel tarif), `public/calc.js` (fungsi hitung), `public/app.js` (tampilan), `public/tools.js` (alat tambahan).
+Struktur: `public/data.js` (tabel tarif), `public/calc.js` (fungsi hitung), `public/app.js` (tampilan), `public/tools.js` (alat tambahan), `public/massal.js` dan `public/xlsx.js` (pembaca data massal), `public/libur.js` (libur nasional dan jatuh tempo).
+
+Setiap tahun, tambahkan daftar libur tahun berikutnya ke `public/libur.js` setelah SKB 3 Menteri terbit.
 
 ## Tes
 
 ```
 node tests/calc.test.js
+node tests/alat.test.js
 ```
 
 ## Deploy
