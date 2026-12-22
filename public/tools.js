@@ -128,32 +128,15 @@
 
   // ---------- PPh 21 massal ----------
   const bulk = store.bulk = { text: "", skema: "gross" };
-  function normPtkp(s) {
-    const m = String(s || "").toUpperCase().replace(/\s/g, "").match(/^(TK|K)\/?([0-3])$/);
-    return m ? `${m[1]}/${m[2]}` : null;
-  }
-  function parseBulk(text) {
-    const rows = [];
-    for (const line of text.split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      const cols = line.split(line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",").map(c => c.trim().replace(/^"|"$/g, ""));
-      const ptkp = normPtkp(cols[1]);
-      const bruto = parseMoney(cols[2]);
-      if (!ptkp || !bruto) { if (rows.length || !/nama/i.test(line)) rows.push({ error: line }); continue; }
-      const npwp = String(cols[3] || "").trim().toLowerCase();
-      rows.push({ nama: cols[0] || "(tanpa nama)", ptkp, bruto, tanpaNpwp: ["tidak", "t", "n", "no", "0", "tanpa"].includes(npwp) });
-    }
-    return rows;
-  }
   function renderBulk(view) {
     const st = bulk;
     const out = el("div", {});
     const ta = el("textarea", { rows: 9, placeholder: "Budi\tTK/0\t8.500.000\nSari\tK/1\t12.000.000", oninput: (e) => { st.text = e.target.value; update(); } });
     ta.value = st.text;
     const update = () => {
-      const rows = parseBulk(st.text);
+      const rows = Massal.parse(st.text);
       out.innerHTML = "";
-      if (!rows.length) { out.append(el("p", { class: "empty" }, "Belum ada data. Tempel dari Excel atau unggah CSV.")); return; }
+      if (!rows.length) { out.append(el("p", { class: "empty" }, "Belum ada data. Unggah file Excel atau tempel datanya.")); return; }
       const ok = rows.filter(r => !r.error);
       const calc = ok.map(r => {
         const npwp = r.tanpaNpwp ? 1.2 : 1;
@@ -169,48 +152,61 @@
       out.append(
         el("div", { class: "stats" }, stat("Jumlah pegawai", String(calc.length)), stat("Total PPh 21", rp(sum("tax")), "tax"), stat("Total bruto", rp(sum("gross")))),
         dataTable(head, body, foot),
-        rows.some(r => r.error) ? el("p", { class: "error" }, `${rows.filter(r => r.error).length} baris dilewati karena PTKP atau bruto tidak terbaca: ` + rows.filter(r => r.error).map(r => `“${r.error.slice(0, 40)}”`).join(", ")) : null,
-        calc.some(x => x.tanpaNpwp) ? el("p", { class: "hint" }, "* tanpa NPWP/NIK terdaftar, tarif 120%.") : null,
+        rows.some(r => r.error) ? el("p", { class: "error" }, `${rows.filter(r => r.error).length} baris dilewati karena PTKP atau bruto tidak terbaca: ` + rows.filter(r => r.error).map(r => `“${r.error.slice(0, 40)}”`).join(", ")) : "",
+        calc.some(x => x.tanpaNpwp) ? el("p", { class: "hint" }, "* tanpa NPWP/NIK terdaftar, tarif 120%.") : "",
         el("div", { class: "actions" },
           el("button", { type: "button", class: "btn primary", onclick: () => download("pph21-massal.csv", toCsv([["Nama", "PTKP", "Kategori TER", "Bruto", "Tarif (%)", "PPh 21", "Bersih"], ...calc.map(x => [x.nama, x.ptkp, x.kat, x.gross, String(x.rate).replace(".", ","), x.tax, x.net])])) }, "Unduh CSV (Excel)"),
           el("button", { type: "button", class: "btn", onclick: () => printDoc({ title: "PPh 21 Bulanan Massal", subtitle: st.skema === "grossup" ? "Gross up" : "Gross", table: dataTable(head, body, foot), note: "Tarif efektif bulanan (TER) PP 58/2023." }) }, "Cetak / PDF")));
     };
-    const file = el("input", { type: "file", accept: ".csv,.txt,text/csv", class: "file", onchange: async (e) => {
+    const msg = el("p", { class: "hint", role: "status" });
+    const file = el("input", { type: "file", accept: ".xlsx,.xlsm,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", class: "file", onchange: async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      st.text = await f.text(); ta.value = st.text; update(); toast(`${f.name} dimuat`);
+      const input = e.target;
+      try {
+        if (/\.(csv|txt)$/i.test(f.name)) {
+          st.text = await f.text();
+          msg.textContent = `${f.name} dimuat.`;
+        } else {
+          const res = Massal.fromSheets(await Xlsx.read(await f.arrayBuffer()));
+          if (!res) throw new Error("Tidak ada data pegawai yang terbaca. Pastikan ada kolom Nama, PTKP, dan Penghasilan bruto, atau pakai template.");
+          st.text = res.text;
+          msg.textContent = `${f.name}: ${res.count} pegawai dari lembar “${res.sheet}”.`;
+        }
+        msg.className = "hint";
+        ta.value = st.text; update(); toast("Data dimuat");
+      } catch (err) {
+        msg.className = "error";
+        msg.textContent = `${f.name} gagal dibaca. ${err.message}`;
+      }
+      input.value = ""; // agar file yang sama bisa dipilih lagi setelah diperbaiki
     } });
     view.append(el("div", { class: "layout" },
       el("section", { class: "card" },
-        ...toolHead("PPh 21 bulanan massal", "Hitung PPh 21 TER untuk banyak pegawai sekaligus. Salin tiga kolom dari Excel (Nama, PTKP, Penghasilan bruto) lalu tempel di sini. Kolom keempat opsional: isi “tidak” bila pegawai tanpa NPWP."),
+        ...toolHead("PPh 21 bulanan massal", "Hitung PPh 21 TER untuk banyak pegawai sekaligus. Unggah file Excel (.xlsx) atau CSV, atau salin kolomnya lalu tempel di sini: Nama, PTKP, Penghasilan bruto. Kolom NPWP opsional: isi “tidak” bila pegawai tanpa NPWP. File hanya dibaca di browser ini."),
         el("div", { class: "field" }, el("span", { class: "label" }, "Skema"),
           el("div", { class: "seg" }, [["gross", "Gross"], ["grossup", "Gross up"]].map(([v, t]) =>
             el("button", { type: "button", "aria-pressed": String(st.skema === v), onclick: (e) => { st.skema = v; e.target.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.target))); update(); } }, t)))),
         el("div", { class: "field" }, el("label", {}, "Data pegawai"), ta),
         el("div", { class: "actions" },
-          el("label", { class: "btn" }, "Unggah CSV", file),
-          el("button", { type: "button", class: "btn", onclick: () => download("template-pph21-massal.csv", toCsv([["Nama", "PTKP", "Penghasilan bruto", "NPWP (ya/tidak)"], ["Budi Santoso", "TK/0", 8500000, "ya"], ["Sari Dewi", "K/1", 12000000, "ya"], ["Andi", "K/3", 25000000, "tidak"]])) }, "Unduh template"))),
+          el("label", { class: "btn" }, "Unggah Excel / CSV", file),
+          el("a", { class: "btn", href: "template-pph21-massal.xlsx", download: "template-pph21-massal.xlsx" }, "Unduh template Excel")),
+        msg),
       el("section", { class: "card wide" }, el("h2", {}, "Hasil"), out)));
     update();
   }
 
   // ---------- kalender jatuh tempo ----------
-  const nextWorkday = (d) => { while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; };
-  function deadlines(year, month) { // month 1-12, masa pajak
-    const ny = month === 12 ? year + 1 : year, nm = month === 12 ? 1 : month + 1;
-    const d = (day) => nextWorkday(new Date(ny, nm - 1, day));
-    const endNext = () => nextWorkday(new Date(ny, nm, 0));
-    return [
-      { date: d(15), title: "Setor PPh 21/26, PPh Unifikasi (23/26, 4(2), 15, 22) dan PPh 25", kind: "setor" },
-      { date: d(20), title: "Lapor SPT Masa PPh 21/26 dan SPT Masa PPh Unifikasi", kind: "lapor" },
-      { date: endNext(), title: "Setor dan lapor SPT Masa PPN (setor sebelum SPT dilaporkan)", kind: "ppn" }
-    ];
-  }
   const cal = store.cal = (() => { const n = new Date(); const prev = new Date(n.getFullYear(), n.getMonth() - 1, 1); return { year: prev.getFullYear(), month: prev.getMonth() + 1 }; })();
   const fmtDate = (d) => d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   function daysLeft(d) {
     const t = new Date(); t.setHours(0, 0, 0, 0);
     const n = Math.round((d - t) / 86400000);
     return n === 0 ? "Hari ini" : n > 0 ? `${n} hari lagi` : `Lewat ${-n} hari`;
+  }
+  function note(e) {
+    if (e.shifted) return `Digeser dari ${e.from.toLocaleDateString("id-ID", { day: "numeric", month: "long" })} (${e.reasons.join(", ")})`;
+    if (e.holiday) return `Bertepatan dengan ${e.holiday}, batasnya tetap. Lapor lebih awal.`;
+    return "";
   }
   function ics(events) {
     const p = (n) => String(n).padStart(2, "0");
@@ -220,6 +216,7 @@
       const end = new Date(e.date); end.setDate(end.getDate() + 1);
       lines.push("BEGIN:VEVENT", `UID:${ds(e.date)}-${i}@pajak.agung.my.id`, `DTSTAMP:${ds(new Date())}T000000Z`,
         `DTSTART;VALUE=DATE:${ds(e.date)}`, `DTEND;VALUE=DATE:${ds(end)}`, `SUMMARY:${e.title.replace(/,/g, "\\,")}`,
+        ...(note(e) ? [`DESCRIPTION:${note(e).replace(/,/g, "\\,")}`] : []),
         "BEGIN:VALARM", "TRIGGER:-P2D", "ACTION:DISPLAY", "DESCRIPTION:Pengingat pajak", "END:VALARM", "END:VEVENT");
     });
     lines.push("END:VCALENDAR");
@@ -232,14 +229,11 @@
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const update = () => {
       out.innerHTML = "";
-      const list = deadlines(st.year, st.month);
-      const annual = [
-        { date: nextWorkday(new Date(st.year + 1, 2, 31)), title: `Lapor SPT Tahunan PPh Orang Pribadi tahun pajak ${st.year}`, kind: "tahunan" },
-        { date: nextWorkday(new Date(st.year + 1, 4, 0)), title: `Lapor SPT Tahunan PPh Badan tahun pajak ${st.year} (akhir bulan ke-4)`, kind: "tahunan" }
-      ];
+      const list = Libur.deadlines(st.year, st.month);
+      const annual = Libur.annual(st.year);
       const item = (e) => el("li", { class: "dl " + e.kind + (e.date < today ? " past" : "") },
         el("div", { class: "dl-date" }, el("strong", {}, String(e.date.getDate())), el("span", {}, e.date.toLocaleDateString("id-ID", { month: "short" }))),
-        el("div", { class: "dl-body" }, el("strong", {}, e.title), el("span", {}, fmtDate(e.date) + " · " + daysLeft(e.date))));
+        el("div", { class: "dl-body" }, el("strong", {}, e.title), el("span", {}, fmtDate(e.date) + " · " + daysLeft(e.date)), note(e) ? el("span", { class: "dl-note" }, note(e)) : null));
       out.append(
         el("h3", {}, `Masa pajak ${BULAN[st.month - 1]} ${st.year}`),
         el("ul", { class: "deadlines" }, list.map(item)),
@@ -247,11 +241,12 @@
         el("ul", { class: "deadlines" }, annual.map(item)),
         el("div", { class: "actions" },
           el("button", { type: "button", class: "btn primary", onclick: () => {
-            const evs = []; for (let m = 1; m <= 12; m++) evs.push(...deadlines(st.year, m));
+            const evs = []; for (let m = 1; m <= 12; m++) evs.push(...Libur.deadlines(st.year, m));
             download(`kalender-pajak-${st.year}.ics`, ics([...evs, ...annual]), "text/calendar;charset=utf-8");
           } }, `Tambah setahun ${st.year} ke kalender`),
           el("button", { type: "button", class: "btn", onclick: () => download(`pajak-${st.year}-${st.month}.ics`, ics(list), "text/calendar;charset=utf-8") }, "Masa ini saja (.ics)")),
-        el("p", { class: "hint" }, "Dasar: PMK 81/2024. Jika jatuh tempo pada Sabtu/Minggu, digeser ke hari kerja berikutnya. Libur nasional dan cuti bersama belum diperhitungkan, jadi cek kalender libur bila tanggalnya berdekatan."));
+        el("p", { class: "hint" }, "Dasar: PMK 81/2024 Pasal 100 dan 173, serta SKB 3 Menteri. Setor dan lapor masa yang jatuh pada Sabtu, Minggu, libur nasional, atau cuti bersama digeser ke hari kerja berikutnya. Batas SPT Tahunan tidak ikut bergeser."),
+        list.some(e => e.unknown) ? el("p", { class: "error" }, "Sebagian tanggal jatuh di tahun yang daftar liburnya belum ada di aplikasi ini, jadi baru Sabtu dan Minggu yang diperhitungkan.") : "");
     };
     const years = []; for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) years.push([String(y), String(y)]);
     const pick = { m: String(st.month), y: String(st.year) };
@@ -300,6 +295,4 @@
   window.App.registerTool({ id: "massal", label: "Massal", sub: "Excel / CSV", render: renderBulk });
   window.App.registerTool({ id: "kalender", label: "Kalender", sub: "Jatuh tempo", render: renderCal });
   window.App.registerTool({ id: "riwayat", label: "Riwayat", sub: "Tersimpan", render: renderHistory });
-
-  if (typeof module !== "undefined") module.exports = { parseBulk, normPtkp, deadlines };
 })();
