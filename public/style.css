@@ -5,42 +5,42 @@
 :root {
   --maxw: 1080px;
   --gutter: 20px;
-  --bg: #f4f5fb;
+  --bg: #f2f7f6;
   --card: #ffffff;
-  --ink: #17163a;
-  --muted: #676a8a;
-  --line: #e4e5f1;
-  --field: #f6f7fc;
-  --field-line: #dfe1ef;
-  --seg: #eceefa;
-  --accent: #5146e5;
-  --accent-2: #19b88a;
+  --ink: #10302f;
+  --muted: #546b6a;
+  --line: #dbe7e5;
+  --field: #f5faf9;
+  --field-line: #d3e2e0;
+  --seg: #e4efed;
+  --accent: #0b716d;
+  --accent-2: #ffc62b;
   --accent-ink: #ffffff;
-  --tax: #ff6b4a;
-  --tax-soft: #ffe9e3;
-  --note: #f1f0ff;
+  --tax: #b84506;
+  --tax-soft: #fff0dc;
+  --note: #e8f4f2;
   --danger: #d6345b;
-  --shadow: 0 1px 2px rgba(23,22,58,.05), 0 10px 30px -14px rgba(60,50,160,.28);
-  --hero-a: #4338ca;
-  --hero-b: #7c3aed;
-  --hero-c: #ec4899;
+  --shadow: 0 1px 2px rgba(16,48,47,.05), 0 10px 30px -14px rgba(11,90,86,.28);
+  --hero-a: #0b716d;
+  --hero-b: #0e6467;
+  --hero-c: #41908d;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e0f1f; --card: #171930; --ink: #eceeff; --muted: #9a9dc2; --line: #282b4a;
-    --field: #12142a; --field-line: #2d3054; --seg: #12142a; --accent: #8b84ff; --accent-2: #2dd4a7;
-    --accent-ink: #0e0f1f; --tax: #ff8a6b; --tax-soft: #3a1f22; --note: #1c1d3a; --danger: #ff7a98;
+    --bg: #0a1817; --card: #112523; --ink: #e6f3f1; --muted: #94b3b0; --line: #21403d;
+    --field: #0d1e1c; --field-line: #284946; --seg: #0d1e1c; --accent: #5cc4bd; --accent-2: #ffcf4d;
+    --accent-ink: #0a1817; --tax: #ffa467; --tax-soft: #38260f; --note: #14302d; --danger: #ff7a98;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 34px -16px rgba(0,0,0,.7);
-    --hero-a: #2b2390; --hero-b: #4c1d95; --hero-c: #9d174d; color-scheme: dark;
+    --hero-a: #0a4f4d; --hero-b: #083f41; --hero-c: #1f6d6a; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0e0f1f; --card: #171930; --ink: #eceeff; --muted: #9a9dc2; --line: #282b4a;
-  --field: #12142a; --field-line: #2d3054; --seg: #12142a; --accent: #8b84ff; --accent-2: #2dd4a7;
-  --accent-ink: #0e0f1f; --tax: #ff8a6b; --tax-soft: #3a1f22; --note: #1c1d3a; --danger: #ff7a98;
+  --bg: #0a1817; --card: #112523; --ink: #e6f3f1; --muted: #94b3b0; --line: #21403d;
+  --field: #0d1e1c; --field-line: #284946; --seg: #0d1e1c; --accent: #5cc4bd; --accent-2: #ffcf4d;
+  --accent-ink: #0a1817; --tax: #ffa467; --tax-soft: #38260f; --note: #14302d; --danger: #ff7a98;
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 34px -16px rgba(0,0,0,.7);
-  --hero-a: #2b2390; --hero-b: #4c1d95; --hero-c: #9d174d; color-scheme: dark;
+  --hero-a: #0a4f4d; --hero-b: #083f41; --hero-c: #1f6d6a; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -56,7 +56,7 @@ body {
 .hero {
   background:
     radial-gradient(900px 380px at 95% -10%, color-mix(in srgb, var(--hero-c) 70%, transparent), transparent 65%),
-    radial-gradient(700px 300px at -10% 120%, rgba(45,212,167,.35), transparent 60%),
+    radial-gradient(700px 300px at -10% 120%, rgba(65,144,141,.45), transparent 60%),
     linear-gradient(120deg, var(--hero-a), var(--hero-b));
   color: #fff; padding: calc(var(--tb-h) + 16px) var(--gutter) 76px;
 }
@@ -70,7 +70,7 @@ body {
 :root { --tb-h: 66px; }
 .topbar.scrolled {
   background: linear-gradient(120deg, var(--hero-a), var(--hero-b));
-  box-shadow: 0 6px 24px rgba(20, 16, 60, .28);
+  box-shadow: 0 6px 24px rgba(6, 40, 40, .28);
 }
 .brand { display: flex; align-items: center; gap: 10px; max-width: var(--maxw); margin: 0 auto; }
 .home { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: 10px; }
@@ -120,7 +120,7 @@ main { max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: -52px auto 0; p
   border-radius: 18px; background: var(--card); box-shadow: var(--shadow);
 }
 .tabs.tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.tabs.tools button[aria-selected="true"] { background: var(--tax); color: #fff; }
+.tabs.tools button[aria-selected="true"] { background: var(--tax); color: var(--accent-ink); }
 @media (max-width: 760px) {
   .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -250,8 +250,8 @@ h3 { font-size: 15px; margin: 4px 0 10px; }
 .deadlines { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 10px; }
 .dl { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--field); border: 1px solid var(--field-line); }
 .dl-date { width: 54px; flex: none; text-align: center; border-radius: 12px; padding: 6px 0; background: var(--accent); color: var(--accent-ink); }
-.dl.lapor .dl-date { background: var(--accent-2); }
-.dl.ppn .dl-date { background: var(--tax); color: #fff; }
+.dl.lapor .dl-date { background: var(--accent-2); color: #10302f; }
+.dl.ppn .dl-date { background: var(--tax); color: var(--accent-ink); }
 .dl.tahunan .dl-date { background: var(--ink); color: var(--bg); }
 .dl-date strong { display: block; font-size: 20px; line-height: 1.1; }
 .dl-date span { font-size: 11.5px; text-transform: uppercase; font-weight: 700; }
@@ -320,8 +320,8 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   body { background: #fff !important; color: #000; }
   body > *:not(.print-area) { display: none !important; }
   .print-area { display: block !important; font-size: 11pt; color: #000; }
-  .p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #4338ca; padding-bottom: 8px; margin-bottom: 14px; }
-  .p-title { font-size: 18pt; font-weight: 800; color: #4338ca; }
+  .p-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0b716d; padding-bottom: 8px; margin-bottom: 14px; }
+  .p-title { font-size: 18pt; font-weight: 800; color: #0b716d; }
   .p-sub { font-size: 10.5pt; color: #333; }
   .p-date { font-size: 9pt; color: #555; }
   .print-area table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
@@ -334,6 +334,6 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   .print-area .table-wrap { border: 0; }
   .print-area table.data { font-size: 9.5pt; }
   .print-area table.data th, .print-area table.data td { border-bottom: 1px solid #bbb; padding: 4px 6px; background: none !important; color: #000; }
-  .p-note { font-size: 9.5pt; color: #333; background: #f1f0ff; padding: 8px 10px; border-left: 3px solid #4338ca; }
+  .p-note { font-size: 9.5pt; color: #333; background: #e8f4f2; padding: 8px 10px; border-left: 3px solid #0b716d; }
   .p-foot { font-size: 8.5pt; color: #666; margin-top: 18px; border-top: 1px solid #ccc; padding-top: 6px; }
 }

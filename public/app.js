@@ -583,7 +583,7 @@
     const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     themeBtn.setAttribute("aria-label", dark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
     themeBtn.textContent = dark ? "☀" : "☾";
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#0e0f1f" : "#4338ca";
+    document.querySelector('meta[name="theme-color"]').content = dark ? "#0a1817" : "#0b716d";
   };
   applyTheme(localStorage.getItem("theme"));
   themeBtn.addEventListener("click", () => {
