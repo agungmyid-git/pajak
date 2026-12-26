@@ -85,6 +85,7 @@
   <div class="navs">
     <nav class="tabs" id="tabs" role="tablist" aria-label="Jenis pajak"></nav>
     <nav class="tabs tools" id="tools" role="tablist" aria-label="Alat"></nav>
+    <details id="more" open><summary>Alat Lainnya <small>Baru</small></summary><nav class="tabs" id="extra" role="tablist" aria-label="Kalkulator tambahan"></nav></details>
   </div>
 
   <div id="toolView" hidden></div>
@@ -114,6 +115,7 @@
         <button type="button" class="btn" id="print">Cetak / PDF</button>
         <button type="button" class="btn" id="copy">Salin</button>
         <button type="button" class="btn ghost" id="reset">Reset</button>
+        <button class="btn" type="button" id="wa">Bagikan ke WhatsApp</button>
       </div>
     </section>
   </div>
@@ -151,6 +153,7 @@
   </form>
 </dialog>
 <div id="printArea" class="print-area"></div>
+    <dialog id="bagikan" class="dialog"><h2>Periksa pesan</h2><p class="intro">Hapus informasi pribadi sebelum melanjutkan. Saat Anda membuka WhatsApp, teks ini diteruskan ke WhatsApp. Pilih penerima dan kirim di sana.</p><textarea id="draft" aria-label="Draf WhatsApp"></textarea><form method="dialog" class="actions"><button class="btn">Batal</button><button class="btn primary" id="waGo" type="button">Buka WhatsApp</button></form></dialog>
 <script src="data.js"></script>
 <script src="calc.js"></script>
 <script src="libur.js"></script>
@@ -158,6 +161,7 @@
 <script src="massal.js"></script>
 <script src="app.js"></script>
 <script src="tools.js"></script>
+<script src="extra.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js");
 (() => {

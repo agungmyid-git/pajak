@@ -367,7 +367,10 @@
     MODULES.forEach(m => nav.append(mk(m)));
     const tools = $("#tools");
     tools.innerHTML = "";
-    TOOLS.forEach(m => tools.append(mk(m)));
+    const ext = $("#extra");
+    ext.replaceChildren();
+    if (current.extra) $("#more").open = true;
+    TOOLS.forEach(m => (m.extra ? ext : tools).append(mk(m)));
   }
 
   function renderForm() {
