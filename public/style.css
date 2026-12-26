@@ -100,7 +100,7 @@ body {
 @media (max-width: 420px) {
   .brand { gap: 8px; }
   .support, .install { padding: 0 11px; font-size: 13px; }
-  .brand:has(.install:not([hidden])) .brand-name { display: none; }
+
 }
 .theme:hover { background: rgba(255,255,255,.22); }
 .hero h1 { font-size: clamp(28px, 4.4vw, 46px); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 12px; }
@@ -337,4 +337,52 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   .print-area table.data th, .print-area table.data td { border-bottom: 1px solid #bbb; padding: 4px 6px; background: none !important; color: #000; }
   .p-note { font-size: 9.5pt; color: #333; background: #e8f4f2; padding: 8px 10px; border-left: 3px solid #0b716d; }
   .p-foot { font-size: 8.5pt; color: #666; margin-top: 18px; border-top: 1px solid #ccc; padding-top: 6px; }
+}
+
+.illustration{float:right;width:min(32%,310px);height:auto;margin:0 0 10px 16px}
+.hero-in{display:flow-root}
+.preview-label{display:block;font-size:11px;letter-spacing:1.6px;margin-bottom:7px}
+#sample{float:right;padding:7px 12px;font-size:13px;margin:0 0 6px 6px}
+.intro{clear:both}
+#installGuide{width:min(430px,92vw);padding:22px;background:var(--card);color:var(--ink);border:none;border-radius:20px;max-height:85vh;overflow:auto}
+#installGuide::backdrop{background:rgba(0,0,0,.45)}
+#installGuide p{line-height:1.55;font-size:14px;margin:14px 0}
+#installGuide form{text-align:right}
+#installState{color:var(--accent)}
+#backTop{display:inline-block;margin-top:12px}
+.install[hidden]{display:none!important}
+@media(max-width:600px){
+ .brand{gap:6px}.brand-name{font-size:14px}.install{font-size:12px;padding:0 10px}
+ .hero .lead{clear:both;font-size:14px}.hero h1{font-size:24px}
+ .illustration{margin:0 0 8px 6px;width:35%}
+ .chips li{font-size:11px;padding:5px 8px}
+}
+@media(max-width:420px){
+ .topbar,.hero{padding-left:10px;padding-right:10px}
+ .brand-name{font-size:13px}.home{gap:5px}.brand .logo{width:28px;height:28px}
+ .support,.theme{width:34px;flex-shrink:0}.install{padding:0 7px}
+}
+@media(max-width:354px){.brand-name{white-space:normal;line-height:1.15;font-size:12px}}
+@media print{dialog{display:none!important}}
+
+.hero-in .lead { max-width: 690px }
+.support b { font-weight: inherit }
+@media(max-width:600px) {
+  .support b { display:none }
+  .support { justify-content:center; padding:0; width:36px }
+  .chips { gap:5px }
+  .hero-in .lead { margin-bottom:12px }
+}
+@media(max-width:380px) {
+  .preview-label { font-size:10px; letter-spacing:1px }
+  .hero h1 { font-size:21px }
+  .tabs button { padding-inline:1px }
+}
+@media(max-width:440px) {
+  .chips { display:grid; grid-template-columns:repeat(2,1fr); text-align:center }
+  .chips li { padding-inline:4px }
+}
+@media(max-width:365px) {
+  .brand-name { font-size:12px; line-height:1.15 }
+  .home { min-width:0 }
 }
