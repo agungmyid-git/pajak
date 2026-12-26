@@ -341,7 +341,6 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
 
 .illustration{float:right;width:min(32%,310px);height:auto;margin:0 0 10px 16px}
 .hero-in{display:flow-root}
-.preview-label{display:block;font-size:11px;letter-spacing:1.6px;margin-bottom:7px}
 #sample{float:right;padding:7px 12px;font-size:13px;margin:0 0 6px 6px}
 .intro{clear:both}
 #installGuide{width:min(430px,92vw);padding:22px;background:var(--card);color:var(--ink);border:none;border-radius:20px;max-height:85vh;overflow:auto}
@@ -374,7 +373,6 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
   .hero-in .lead { margin-bottom:12px }
 }
 @media(max-width:380px) {
-  .preview-label { font-size:10px; letter-spacing:1px }
   .hero h1 { font-size:21px }
   .tabs button { padding-inline:1px }
 }
