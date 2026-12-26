@@ -85,7 +85,7 @@ const PPH21_KODE = {
 const PPH23 = [
   ["24-100-01", "Hadiah, Penghargaan, Bonus dan Lainnya Selain yang Telah Dipotong PPh Pasal 21", 15],
   ["24-100-02", "Sewa dan Penghasilan Lain Sehubungan dengan Penggunaan Harta (selain tanah/bangunan)", 2],
-  ["24-101-01", "Dividen", 15],
+  ["24-101-01", "Dividen dalam negeri • WP badan dalam negeri", 0],
   ["24-102-01", "Bunga Selain yang Dikenakan PPh Pasal 4 ayat (2)", 15],
   ["24-103-01", "Royalti", 15],
   ["24-104-01", "Jasa Teknik", 2],
@@ -160,8 +160,8 @@ const PPH23 = [
 ];
 
 const PPH42 = [
-  ["28-401-01", "Bunga Obligasi, SUN, atau Obligasi Daerah yang Diterima WP Dalam Negeri dan BUT", 15],
-  ["28-401-02", "Bunga Obligasi yang Diterima WP Luar Negeri", 20],
+  ["28-401-01", "Bunga obligasi/SUN dalam negeri dan BUT • tarif umum", 10],
+  ["28-401-02", "Bunga obligasi WPLN selain BUT • sebelum P3B", 10],
   ["28-401-03", "Bunga Obligasi yang Diterima WP Dalam Negeri dan BUT (10%)", 10],
   ["28-401-04", "Diskonto SPN yang Diterima WP Dalam Negeri dan BUT", 20],
   ["28-401-05", "Diskonto SPN yang Diterima WP Luar Negeri", 20],
@@ -184,7 +184,8 @@ const PPH42 = [
   ["28-405-01", "Hadiah Undian (WP Dalam Negeri)", 25],
   ["28-405-02", "Hadiah Undian (WP Luar Negeri)", 25],
   ["28-406-01", "Penjualan Saham di Bursa Efek (Bukan Saham Pendiri)", 0.1],
-  ["28-407-01", "Penjualan Saham di Bursa Efek (Saham Pendiri)", 0.5],
+  ["PENDIRI", "Tambahan saham pendiri • nilai saham sesuai ketentuan IPO", 0.5],
+  ["28-407-01", "Penjualan saham pendiri di bursa • nilai transaksi", 0.1],
   ["28-408-01", "Penjualan Saham Milik Perusahaan Modal Ventura Tidak di Bursa Efek", 0.1],
   ["28-409-22", "Pekerjaan Konstruksi, Penyedia Bersertifikat Kualifikasi Kecil / SKK Perseorangan", 1.75],
   ["28-409-23", "Pekerjaan Konstruksi, Penyedia Tidak Memiliki Sertifikat", 4],
@@ -206,7 +207,7 @@ const PPH42 = [
   ["28-421-01", "Uplift Hulu Migas", 20],
   ["28-421-02", "Participating Interest Eksplorasi Hulu Migas", 5],
   ["28-421-03", "Participating Interest Eksploitasi Hulu Migas", 7],
-  ["28-423-01", "Transaksi dengan WP yang Menggunakan Tarif PP 23/2018 atau PP 55/2022 (UMKM)", 0.5],
+  ["28-423-01", "Transaksi dengan WP yang Menggunakan Tarif PP 55/2022 jo. PP 20/2026 (bagian omzet kena pajak)", 0.5],
   ["28-423-03", "Transaksi dengan WP OP UMKM dengan Peredaran Usaha s.d. Rp500 juta", 0],
   ["28-423-12", "PPh UMKM di IKN (tarif 0%) atas Penjualan/Penyerahan Jasa", 0],
   ["28-499-02", "Penghasilan dari Kerja Sama dengan Lembaga Pengelola Investasi (LPI)", 7.5]
@@ -244,8 +245,11 @@ const PPH22 = [
   ["22-403-01", "Barang Sangat Mewah: Pesawat/Helikopter Pribadi, Kapal Pesiar, Yacht, Kendaraan", 5],
   ["22-403-02", "Barang Sangat Mewah: Rumah beserta Tanah, Apartemen, Kondominium", 1],
   ["22-404-01", "Ekspor Batubara, Mineral Logam, dan Mineral Bukan Logam", 1.5],
-  ["22-405-02", "Aset Kripto melalui PPMSE yang Bukan Pedagang Fisik Aset Kripto", 0.2],
-  ["22-405-03", "Aset Kripto (Setor Sendiri)", 0.1],
+  ["KR-DN", "Kripto • PPMSE dalam negeri", 0.21],
+  ["EMAS-IMP", "Impor emas batangan dengan atau tanpa API", 0.25],
+  ["INSTANSI", "Pembelian barang oleh instansi pemerintah", 1.5],
+  ["22-405-02", "Kripto • PPMSE luar negeri yang memungut", 1],
+  ["22-405-03", "Kripto • luar negeri, setor sendiri bila wajib", 1],
   ["22-900-01", "Pembelian Barang oleh BUMN/Badan Usaha Tertentu (lainnya)", 1.5]
 ];
 

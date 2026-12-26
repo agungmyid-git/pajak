@@ -14,11 +14,25 @@ const Calc = (() => {
 
   // PPh dengan tarif TER untuk penghasilan bruto pada satu masa, setelah
   // dikurangi PPh atas penghasilan yang sudah dipotong pada masa yang sama.
-  function terTax(bruto, ptkp, akumulasi = 0) {
-    const total = bruto + akumulasi;
-    const all = floor(total * terRate(total, ptkp) / 100);
-    const before = floor(akumulasi * terRate(akumulasi, ptkp) / 100);
-    return Math.max(0, all - before);
+  // Tarif dalam persen dengan presisi 0,01 poin. Bulatkan sekali di akhir.
+  function percent(amount, rate, factor=1) {
+    const bp = BigInt(Math.round(rate * factor * 100));
+    return Number((BigInt(amount) * bp + 5000n) / 10000n);
+  }
+  function terTax(bruto, ptkp, akumulasi=0, factor=1) {
+    const tax = x => percent(x, terRate(x,ptkp), factor);
+    return tax(bruto + akumulasi) - tax(akumulasi);
+  }
+  function umkm(previous, month) {
+    const exempt = Math.min(month, Math.max(0,500000000-previous));
+    return {exempt, base:month-exempt, tax:percent(month-exempt,0.5)};
+  }
+  function vat(input, inclusive, general) {
+    const rate=general?11:12;
+    const price=inclusive ? Math.round(input*100/(100+rate)) : input;
+    const base=general ? Math.round(price*11/12) : price;
+    const tax=inclusive ? input-price : percent(base,12);
+    return {price,base,tax};
   }
 
   // Pajak progresif berlapis atas penghasilan tambahan `amount`
@@ -33,7 +47,7 @@ const Calc = (() => {
       }
       return tax;
     };
-    return Math.max(0, floor(calc(prior + amount) - calc(prior)));
+    return Math.max(0, Math.round(calc(prior + amount)) - Math.round(calc(prior)));
   }
 
   function topRate(layers, x) {
@@ -46,13 +60,16 @@ const Calc = (() => {
   // Cari bruto terkecil G sehingga G - pajak(G) >= neto (gross up).
   function grossUp(net, taxFn) {
     if (net <= 0) return 0;
-    let lo = net, hi = net * 2 + 1000;
-    while (hi - taxFn(hi) < net) hi *= 2;
-    while (hi - lo > 1) {
-      const mid = floor((lo + hi) / 2);
-      if (mid - taxFn(mid) >= net) hi = mid; else lo = mid;
+    // Pada loncatan TER, hasil bersih tidak monoton. Iterasi dari
+    // neto memberi titik tetap terkecil untuk fungsi pajak tak menurun.
+    let gross=net;
+    for(let i=0;i<150;i++){
+      const next=net+taxFn(gross);
+      if(next===gross)return gross;
+      if(!Number.isSafeInteger(next)||next<gross)break;
+      gross=next;
     }
-    return lo - taxFn(lo) >= net ? lo : hi;
+    throw new RangeError("Nominal di luar rentang simulasi.");
   }
 
   function roundPkp(x) { return Math.max(0, floor(x / 1000) * 1000); }
@@ -63,7 +80,7 @@ const Calc = (() => {
     const bulan = Math.max(1, v.akhir - v.awal + 1);
     const pensiunan = v.tjenis === "pensiun";
     const capBulan = pensiunan ? 200000 : 500000;
-    const biaya = Math.min(floor(bruto * 0.05), capBulan * bulan);
+    const biaya = Math.min(percent(bruto,5), capBulan * bulan);
     const pengurang = biaya + v.iuran + v.zakat;
     const neto = bruto - pengurang;
     const disetahunkan = v.status === "disetahunkan";
@@ -71,8 +88,8 @@ const Calc = (() => {
     const ptkp = PTKP[v.ptkp];
     const pkp = roundPkp(netoSetahun - ptkp);
     let pphSetahun = pasal17(pkp);
-    if (disetahunkan) pphSetahun = floor(pphSetahun * bulan / 12);
-    if (v.tanpaNpwp) pphSetahun = floor(pphSetahun * 1.2);
+    if (disetahunkan) pphSetahun = Math.round(pphSetahun * bulan / 12);
+    if (v.tanpaNpwp) pphSetahun = percent(pphSetahun,120);
     const terutang = pphSetahun - v.pphSebelum;
     const akhirMasa = terutang - v.pphDipotong;
     return { bruto, bulan, biaya, pengurang, neto, netoSetahun, ptkp, pkp, pphSetahun, terutang, akhirMasa, pensiunan, disetahunkan };
@@ -84,12 +101,12 @@ const Calc = (() => {
     if (peredaran <= 50000000000) {
       const pkpFas = floor(4800000000 / peredaran * pkp);
       const pkpNon = pkp - pkpFas;
-      return { pkpFas, pkpNon, tax: floor(pkpFas * 0.11 + pkpNon * 0.22) };
+      return { pkpFas, pkpNon, tax: Math.round((pkpFas * 11 + pkpNon * 22)/100) };
     }
     return { pkpFas: 0, pkpNon: pkp, tax: floor(pkp * 0.22) };
   }
 
-  return { terKategori, terRate, terTax, layered, topRate, pasal17, grossUp, roundPkp, pph21Tahunan, pph31E };
+  return { percent, vat, umkm, terKategori, terRate, terTax, layered, topRate, pasal17, grossUp, roundPkp, pph21Tahunan, pph31E };
 })();
 
 if (typeof module !== "undefined") module.exports = Calc;

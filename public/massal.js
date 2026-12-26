@@ -6,19 +6,43 @@ const Massal = (() => {
     const m = String(s || "").toUpperCase().replace(/\s/g, "").match(/^(TK|K)\/?([0-3])$/);
     return m ? `${m[1]}/${m[2]}` : null;
   }
-  // "8.500.000", "Rp8.500.000,00", "8,500,000.00" -> 8500000. Dua digit terakhir setelah pemisah dianggap sen.
-  const money = (s) => Number(String(s ?? "").trim().replace(/[.,]\d{1,2}$/, "").replace(/\D/g, "")) || 0;
-
+  // Pemisah di dalam tanda kutip bukan batas kolom.
+  function money(raw) {
+    const s=String(raw??'').trim().replace(/^Rp\.?\s*/i,'');
+    const m=s.match(/^((?:\d{1,3}(?:,\d{3})+|\d+))(?:\.(\d{1,2}))?$/) ||
+      s.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/);
+    if(!m)return 0;
+    const n=Number(m[1].replace(/[.,]/g,''))+(Number((m[2]||'0')[0])>=5?1:0);
+    return n<=9999999999999?n:0;
+  }
   function parse(text) {
-    const rows = [];
-    for (const line of text.split(/\r?\n/)) {
-      if (!line.trim()) continue;
-      const cols = line.split(line.includes("\t") ? "\t" : line.includes(";") ? ";" : ",").map(c => c.trim().replace(/^"|"$/g, ""));
-      const ptkp = normPtkp(cols[1]);
-      const bruto = money(cols[2]);
-      if (!ptkp || !bruto) { if (rows.length || !/nama/i.test(line)) rows.push({ error: line }); continue; }
-      const npwp = String(cols[3] || "").trim().toLowerCase();
-      rows.push({ nama: cols[0] || "(tanpa nama)", ptkp, bruto, tanpaNpwp: ["tidak", "t", "n", "no", "0", "tanpa"].includes(npwp) });
+    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());
+    if(!lines.length)return [];
+    const sample=lines[0].replace(/"(?:[^"]|"")*"/g,'');
+    const sep=sample.includes('\t')?'\t':sample.includes(';')?';':',';
+    function read(line){
+      let quoted=false, cell='', row=[];
+      for(let i=0;i<line.length;i++){
+        const ch=line[i];
+        if(ch==='"'){
+          if(quoted&&line[i+1]==='"'){cell+='"';i++}
+          else quoted=!quoted;
+        }else if(ch===sep&&!quoted){row.push(cell.trim());cell=''}
+        else cell+=ch;
+      }
+      return quoted?[]:[...row,cell.trim()];
+    }
+    const table=lines.map(read);
+    const c=columns(table);
+    const rows=[];
+    for(let i=c.start;i<table.length;i++){
+      const cols=table[i],ptkp=normPtkp(cols[c.ptkp]),bruto=money(cols[c.bruto]);
+      const id=String(cols[c.npwp]??'').toLowerCase();
+      if(!ptkp||!bruto||cols.length>(c.start?table[c.start-1].length:4)||
+        (!c.start&&sep===','&&/^\d{3}$/.test(id))){
+        rows.push({error:'Baris '+(i+1)+' • cek format nominal dan pemisah'});continue;
+      }
+      rows.push({nama:cols[c.nama]||'(tanpa nama)',ptkp,bruto,tanpaNpwp:['tidak','t','n','no','0','tanpa'].includes(id)});
     }
     return rows;
   }

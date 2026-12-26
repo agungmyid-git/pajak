@@ -406,3 +406,14 @@ footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top:
 @media(max-width:650px){#more .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.newer .btn{font-size:14px}.newer .line{gap:6px}.newer .line span,.newer .line strong{font-size:13px}}
 #more .tabs{gap:7px;padding:0 10px 10px}
 .newer .hint a{color:var(--accent);font-weight:700}
+
+.sources{margin:18px 0 0;font-size:14px;line-height:1.6}
+.sources summary,.sources a{color:var(--accent);font-weight:700;cursor:pointer}
+.sources p{color:var(--muted)}
+.check+.hint,.check+.field{margin-top:10px}
+#values .check{margin:16px 0}
+.line>*{min-width:0;overflow-wrap:anywhere}
+.line strong,.line.total strong{white-space:normal}
+.line.total strong{font-size:clamp(18px,3vw,24px)}
+.card,.wide{min-width:0}
+@media print{.sources{display:none}}
