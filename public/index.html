@@ -61,7 +61,6 @@
       </g>
       <text x="258" y="125" text-anchor="middle" fill="var(--hero-b)" font-size="18" font-weight="800">Rp</text>
     </svg>
-    <b class="preview-label">KALKULATOR PAJAK · <span id="heroYear"></span></b>
     <h1>Hitung pajak Anda</h1>
     <p class="lead">PPh 21 dengan TER, PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM. Masukkan nilai bruto atau nilai bersih (gross up).</p>
     <ul class="chips" aria-label="Keunggulan">
@@ -162,7 +161,6 @@
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js");
 (() => {
-document.getElementById('heroYear').textContent = document.getElementById('year').textContent;
 document.getElementById('sample').onclick = () => {
   const examples = { bruto: 10000000, gaji: 120000000, peredaran: 4000000000, pkp: 300000000, harga: 10000000 };
   const fields = [...document.querySelectorAll('#form input[data-fid]')].filter(f => examples[f.dataset.fid]);
