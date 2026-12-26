@@ -32,15 +32,38 @@
       <img class="logo" src="icons/logo-64.png" width="34" height="34" alt="">
       <span class="brand-name">Kalkulator Pajak</span>
     </a>
-    <a class="support" href="https://saweria.co/agungmyid" target="_blank" rel="noopener" title="Dukung pengembangan lewat Saweria"><span aria-hidden="true">♥</span> Dukung</a>
-    <button type="button" class="install" id="install" hidden>Pasang aplikasi</button>
+    <a class="support" href="https://saweria.co/agungmyid" target="_blank" rel="noopener" aria-label="Dukung lewat Saweria" title="Dukung pengembangan lewat Saweria"><span aria-hidden="true">♥</span><b>Dukung</b></a>
+    <button type="button" class="install" id="install">Pasang aplikasi</button>
     <button type="button" class="theme" id="theme" aria-label="Ganti tema">☾</button>
   </div>
 </div>
 <header class="hero">
   <div class="hero-in">
-    <h1>Hitung pajak Anda dalam hitungan detik</h1>
-    <p class="lead">PPh 21 dengan TER, PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM.<br> Dari bruto (gross) atau dari nilai bersih (gross up).</p>
+    <svg class="illustration" viewBox="0 0 310 160" fill="none" aria-hidden="true">
+      <ellipse cx="155" cy="144" rx="135" ry="9" fill="var(--ink)" opacity=".22"/>
+      <g stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round"><path d="M24 65h12m-6-6v12M260 30h16m-8-8v16M54 24h8m-4-4v8"/></g>
+      <g transform="rotate(-10 120 80)">
+        <rect x="74" y="16" width="98" height="122" rx="9" fill="var(--accent-2)"/>
+        <rect x="81" y="23" width="84" height="108" rx="5" fill="white"/>
+        <rect x="103" y="10" width="40" height="19" rx="6" fill="var(--hero-c)" stroke="white" stroke-width="2"/>
+        <g stroke="var(--hero-a)" stroke-width="5" stroke-linecap="round"><path d="M96 46h33M96 61h54M96 75h43M96 89h49" opacity=".45"/><path d="m99 107 7 7 14-16"/></g>
+      </g>
+      <g transform="rotate(9 194 90)">
+        <rect x="151" y="37" width="88" height="110" rx="14" fill="var(--hero-b)" stroke="white" stroke-width="4"/>
+        <rect x="161" y="48" width="68" height="28" rx="6" fill="white"/>
+        <path d="M207 69l13-14" stroke="var(--hero-a)" stroke-width="3"/><g fill="var(--hero-a)"><circle cx="208" cy="57" r="3"/><circle cx="219" cy="67" r="3"/></g>
+        <path d="M167 90h1m17 0h1m17 0h1m17 0h1M167 110h1m17 0h1m17 0h1M167 130h1m17 0h1m17 0h1" stroke="white" stroke-width="11" stroke-linecap="round"/>
+        <rect x="216" y="104" width="12" height="32" rx="5" fill="var(--accent-2)"/>
+      </g>
+      <g fill="var(--accent-2)" stroke="var(--hero-b)" stroke-width="2">
+        <rect x="34" y="132" width="59" height="12" rx="6"/><rect x="29" y="120" width="59" height="12" rx="6"/><rect x="34" y="108" width="59" height="12" rx="6"/>
+        <circle cx="258" cy="119" r="27"/><circle cx="258" cy="119" r="21" opacity=".5"/>
+      </g>
+      <text x="258" y="125" text-anchor="middle" fill="var(--hero-b)" font-size="18" font-weight="800">Rp</text>
+    </svg>
+    <b class="preview-label">KALKULATOR PAJAK · <span id="heroYear"></span></b>
+    <h1>Hitung pajak Anda</h1>
+    <p class="lead">PPh 21 dengan TER, PPh 23, PPh 4(2), PPh 22, PPh 15, PPh Badan, PPN dan PPnBM. Masukkan nilai bruto atau nilai bersih (gross up).</p>
     <ul class="chips" aria-label="Keunggulan">
       <li>Tarif TER PP 58/2023</li>
       <li>Tanpa captcha</li>
@@ -50,6 +73,15 @@
   </div>
 </header>
 
+<dialog id="installGuide" aria-labelledby="installTitle">
+  <h2 id="installTitle">Pasang aplikasi</h2>
+  <p id="installState" role="status"></p>
+  <p><b>Android</b> — Buka tautan di Chrome, ketuk ⋮ lalu pilih “Tambahkan ke layar utama” atau “Instal aplikasi”.</p>
+  <p><b>iPhone dan iPad</b> — Buka di Safari, ketuk Bagikan lalu pilih “Tambah ke Layar Utama”.</p>
+  <p><b>Komputer</b> — Cari ikon pemasangan pada bilah alamat Chrome atau Edge.</p>
+  <p>Jika dibuka dari aplikasi chat, buka dahulu di browser.</p>
+  <form method="dialog"><button class="btn primary">Tutup</button></form>
+</dialog>
 <main>
   <div class="navs">
     <nav class="tabs" id="tabs" role="tablist" aria-label="Jenis pajak"></nav>
@@ -59,6 +91,7 @@
   <div id="toolView" hidden></div>
   <div class="layout" id="calcView">
     <section class="card form-card">
+      <button class="btn" type="button" id="sample">Isi contoh</button>
       <h2 id="title"></h2>
       <p class="intro" id="intro"></p>
       <form id="form" onsubmit="return false" novalidate></form>
@@ -93,6 +126,7 @@
       <span>Kunjungi <a href="https://belajar.agung.my.id" target="_blank" rel="noopener">belajar.agung.my.id</a></span>
       <span>© <span id="year">2026</span> · Dikembangkan oleh <a href="https://agung.my.id" target="_blank" rel="noopener">agung.my.id</a></span>
     </div>
+    <a href="#topbar" id="backTop">Kembali ke atas ↑</a>
   </footer>
 <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 </main>
@@ -127,9 +161,57 @@
 <script src="tools.js"></script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js");
+(() => {
+document.getElementById('heroYear').textContent = document.getElementById('year').textContent;
+document.getElementById('sample').onclick = () => {
+  const examples = { bruto: 10000000, gaji: 120000000, peredaran: 4000000000, pkp: 300000000, harga: 10000000 };
+  const fields = [...document.querySelectorAll('#form input[data-fid]')].filter(f => examples[f.dataset.fid]);
+  if (fields.some(f => f.value) && !confirm('Ganti nominal utama dengan angka contoh? Isian lain tetap sama.')) return;
+  for (const field of fields) {
+    field.value = String(examples[field.dataset.fid]);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+};
+const install = document.getElementById('install');
+const guide = document.getElementById('installGuide');
+const state = document.getElementById('installState');
 let installEvt;
-window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; document.getElementById("install").hidden = false; });
-document.getElementById("install").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; document.getElementById("install").hidden = true; });
+const standalone = matchMedia('(display-mode: standalone)');
+function syncInstall() {
+  install.hidden = standalone.matches || !!navigator.standalone;
+}
+syncInstall();
+standalone.addEventListener('change', syncInstall);
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e;
+  if (guide.open) guide.close();
+  syncInstall();
+});
+install.onclick = async () => {
+  const prompt = installEvt;
+  if (prompt) {
+    installEvt = null;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'accepted') install.hidden = true;
+      return;
+    } catch { /* Tampilkan panduan manual jika dialog browser tidak tersedia. */ }
+  }
+  guide.showModal();
+};
+window.addEventListener('appinstalled', () => {
+  installEvt = null;
+  install.hidden = true;
+  guide.close();
+});
+document.getElementById('backTop').onclick = e => {
+  e.preventDefault();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+state.textContent = 'Dialog pemasangan belum tersedia. Ikuti petunjuk perangkat Anda.';
+})();
 </script>
 </body>
 </html>
