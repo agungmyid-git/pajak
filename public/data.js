@@ -239,6 +239,7 @@ const PPH22 = [
   ["22-100-23", "Penjualan Pulsa dan Kartu Perdana oleh Distributor Tingkat Kedua", 0.5],
   ["22-100-24", "Penjualan BBG oleh Produsen/Importir kepada Selain SPBU/Agen (Tidak Final)", 0.3],
   ["22-101-01", "Transaksi melalui Pihak Lain dalam Sistem Informasi Pengadaan", 0.5],
+  ["22-102-02", "Penjualan oleh Pedagang Dalam Negeri melalui Marketplace", 0.5],
   ["22-401-01", "Penjualan BBM oleh Pertamina kepada SPBU/Agen/Penyalur (Final)", 0.25],
   ["22-401-02", "Penjualan BBM oleh Badan Usaha Selain Pertamina kepada SPBU/Agen (Final)", 0.3],
   ["22-401-03", "Penjualan BBG oleh Produsen/Importir kepada SPBU/Agen (Final)", 0.3],
