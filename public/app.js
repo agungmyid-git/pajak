@@ -82,12 +82,13 @@
   }
   // Tarif 0,5% juga berlaku bila pedagang tidak menyampaikan NPWP (Pasal 8 ayat (8)), jadi tanpa tambahan 100%.
   function computeMarket(v){
-    const bebas=v.pedagang==='pernyataan'||v.pedagang==='kecuali';
+    const bebas=['pernyataan','skb','kecuali'].includes(v.pedagang);
     const r=flatResult({...v,bruto:v.omzet,skema:'gross'},bebas?0:findRate(PPH22,v.kode),'PPh 22',{dppLabel:'Omzet di tagihan'});
     r.total[0]='Setelah PPh 22';
     r.formula=bebas
       ?'Marketplace tidak memungut PPh 22. Penghasilan tetap terutang PPh sesuai ketentuan yang berlaku bagi pedagang. PMK 37/2025 Pasal 10.'
       :'PPh 22 = omzet di tagihan × 0,5%. Pungutan ini menjadi bagian pelunasan bagi pengguna PPh final, atau kredit pajak bagi pengguna tarif umum. Hasil belum dikurangi biaya marketplace. PMK 37/2025 Pasal 8.';
+    if(v.pedagang==='kecuali')r.formula+=' Hanya untuk transaksi pulsa dan kartu perdana; emas, perhiasan, batu permata dan sejenisnya oleh pabrikan atau pedagang emas perhiasan atau pengusaha emas batangan; pengalihan hak atau PPJB tanah/bangunan; serta jasa pengiriman oleh orang pribadi mitra aplikasi angkutan. Penjualan lain di toko yang sama tetap dipungut.';
     if(v.pedagang==='belum')r.formula+=' Serahkan surat pernyataan omzet ke marketplace agar penjualan berikutnya tidak dipungut.';
     return r;
   }
@@ -201,7 +202,7 @@
         { id: "kode", type: "select", label: "Kode objek pajak", options: kodeOpts(PPH22), def: "22-100-06", search: true },
         choice("period","Periode transaksi kripto",[["new","Mulai 1 Agustus 2025 • termasuk tahun 2026"],["old","Januari–Juli 2025 • tarif historis"]],isCrypto),
         choice("dealer","Status pedagang sebelum perubahan tarif",[["yes","Terdaftar di Bappebti • 0,1%"],["no","Bukan pedagang fisik terdaftar • 0,2%"]],v=>isCrypto(v)&&v.period==="old"),
-        choice("pedagang","Status pedagang",[["kena","Dipungut 0,5% • badan, atau orang pribadi beromzet di atas Rp500 juta setahun"],["belum","Dipungut 0,5% • orang pribadi s.d. Rp500 juta, belum menyerahkan surat pernyataan"],["pernyataan","Tidak dipungut • orang pribadi s.d. Rp500 juta, sudah menyerahkan surat pernyataan"],["kecuali","Tidak dipungut • punya surat keterangan bebas, atau menjual pulsa, emas perhiasan, tanah/bangunan"]],isMarket),
+        choice("pedagang","Status pedagang",[["kena","Dipungut 0,5% • badan, atau orang pribadi beromzet di atas Rp500 juta setahun"],["belum","Dipungut 0,5% • orang pribadi s.d. Rp500 juta, belum menyerahkan surat pernyataan"],["pernyataan","Tidak dipungut • orang pribadi s.d. Rp500 juta, sudah menyerahkan surat pernyataan"],["skb","Tidak dipungut • surat keterangan bebas sudah diserahkan ke marketplace"],["kecuali","Tidak dipungut • transaksi ini termasuk yang dikecualikan (pulsa, emas, tanah/bangunan, kurir mitra aplikasi)"]],isMarket),
         {...SKEMA,show:v=>!isImport(v)&&!isMarket(v)},
         money("bruto",v=>isImport(v)?"Nilai impor (Rp)":v.skema==="grossup"?"Target bersih (Rp)":"Nilai transaksi di luar PPN (Rp)",v=>!isMarket(v)),
         money("omzet","Omzet di tagihan, di luar PPN dan PPnBM (Rp)",isMarket,"Isi sebelum dikurangi diskon dan biaya marketplace. Tambahkan ongkir bila memakai kurir toko sendiri. Omzet Rp500 juta dihitung dari semua toko, online dan fisik."),
