@@ -49,6 +49,7 @@
   const money=(id,label,show,hint)=>({id,label,type:'money',show,hint});
   const isCrypto=v=>['KR-DN','22-405-02','22-405-03'].includes(v.kode);
   const isImport=v=>/^22-100-0[1-5]$/.test(v.kode)||v.kode==='EMAS-IMP';
+  const isMarket=v=>v.kode==='22-102-02';
   const limit22=v=>['22-100-06','22-900-01'].includes(v.kode)?10000000:v.kode==='INSTANSI'?2000000:0;
   const dtpLabel='PPh 21 DTP 2026 • Saya sudah memeriksa KLU pemberi kerja, NIK/NPWP terintegrasi, syarat penghasilan dan tidak menerima DTP lain.';
   const dtpHint='PMK 105/2025 • Pegawai tetap: bruto tetap dan teratur termasuk nonkas pada Januari atau bulan pertama bekerja maksimal Rp10 juta. Periksa KLU di lampiran. DTP dibayarkan tunai, tidak menambah bruto.';
@@ -56,7 +57,7 @@
     pph21:'PP 58/2023, PMK 168/2023, PP 68/2009 dan PP 80/2010',
     pph23:'UU PPh Pasal 23, Pasal 4 ayat (3) dan PER-1/PJ/2023',
     pph42:'UU PPh Pasal 4 ayat (2), PP 91/2021, PP 9/2021, PP 9/2022, PP 14/1997 dan PP 55/2022 jo. PP 20/2026',
-    pph22:'PMK 51/2025 dan PMK 50/2025',
+    pph22:'PMK 51/2025, PMK 50/2025 dan PMK 37/2025',
     pph15:'UU PPh Pasal 15 • tarif domestik sebelum P3B. Untuk kantor perwakilan dagang gunakan nilai ekspor bruto',
     badan:'UU PPh Pasal 17 dan 31E, PP 55/2022 • 19% hanya bagi perseroan terbuka yang memenuhi seluruh persyaratan',
     ppn:'PMK 131/2024 • skema umum, tidak termasuk DPP dan besaran khusus',
@@ -79,7 +80,20 @@
     }
     return r;
   }
+  // Tarif 0,5% juga berlaku bila pedagang tidak menyampaikan NPWP (Pasal 8 ayat (8)), jadi tanpa tambahan 100%.
+  function computeMarket(v){
+    const bebas=['pernyataan','skb','kecuali'].includes(v.pedagang);
+    const r=flatResult({...v,bruto:v.omzet,skema:'gross'},bebas?0:findRate(PPH22,v.kode),'PPh 22',{dppLabel:'Omzet di tagihan'});
+    r.total[0]='Setelah PPh 22';
+    r.formula=bebas
+      ?'Marketplace tidak memungut PPh 22. Penghasilan tetap terutang PPh sesuai ketentuan yang berlaku bagi pedagang. PMK 37/2025 Pasal 10.'
+      :'PPh 22 = omzet di tagihan × 0,5%. Pungutan ini menjadi bagian pelunasan bagi pengguna PPh final, atau kredit pajak bagi pengguna tarif umum. Hasil belum dikurangi biaya marketplace. PMK 37/2025 Pasal 8.';
+    if(v.pedagang==='kecuali')r.formula+=' Hanya untuk transaksi pulsa dan kartu perdana; emas, perhiasan, batu permata dan sejenisnya oleh pabrikan atau pedagang emas perhiasan atau pengusaha emas batangan; pengalihan hak atau PPJB tanah/bangunan; serta jasa pengiriman oleh orang pribadi mitra aplikasi angkutan. Penjualan lain di toko yang sama tetap dipungut.';
+    if(v.pedagang==='belum')r.formula+=' Serahkan surat pernyataan omzet ke marketplace agar penjualan berikutnya tidak dipungut.';
+    return r;
+  }
   function compute22(v){
+    if(isMarket(v))return computeMarket(v);
     const kr=isCrypto(v),limit=limit22(v);
     let rate=findRate(PPH22,v.kode);
     const old=kr&&v.period==='old';
@@ -183,15 +197,17 @@
     },
     {
       id: "pph22", label: "PPh 22",
-      intro: "Pemungutan atas impor, pembelian oleh instansi/BUMN, penjualan barang tertentu, dan barang sangat mewah.",
+      intro: "Pemungutan atas impor, pembelian oleh instansi/BUMN, penjualan lewat marketplace, penjualan barang tertentu, dan barang sangat mewah.",
       fields: [
         { id: "kode", type: "select", label: "Kode objek pajak", options: kodeOpts(PPH22), def: "22-100-06", search: true },
         choice("period","Periode transaksi kripto",[["new","Mulai 1 Agustus 2025 • termasuk tahun 2026"],["old","Januari–Juli 2025 • tarif historis"]],isCrypto),
         choice("dealer","Status pedagang sebelum perubahan tarif",[["yes","Terdaftar di Bappebti • 0,1%"],["no","Bukan pedagang fisik terdaftar • 0,2%"]],v=>isCrypto(v)&&v.period==="old"),
-        {...SKEMA,show:v=>!isImport(v)},
-        money("bruto",v=>isImport(v)?"Nilai impor (Rp)":v.skema==="grossup"?"Target bersih (Rp)":"Nilai transaksi di luar PPN (Rp)"),
+        choice("pedagang","Status pedagang",[["kena","Dipungut 0,5% • badan, atau orang pribadi beromzet di atas Rp500 juta setahun"],["belum","Dipungut 0,5% • orang pribadi s.d. Rp500 juta, belum menyerahkan surat pernyataan"],["pernyataan","Tidak dipungut • orang pribadi s.d. Rp500 juta, sudah menyerahkan surat pernyataan"],["skb","Tidak dipungut • surat keterangan bebas sudah diserahkan ke marketplace"],["kecuali","Tidak dipungut • transaksi ini termasuk yang dikecualikan (pulsa, emas, tanah/bangunan, kurir mitra aplikasi)"]],isMarket),
+        {...SKEMA,show:v=>!isImport(v)&&!isMarket(v)},
+        money("bruto",v=>isImport(v)?"Nilai impor (Rp)":v.skema==="grossup"?"Target bersih (Rp)":"Nilai transaksi di luar PPN (Rp)",v=>!isMarket(v)),
+        money("omzet","Omzet di tagihan, di luar PPN dan PPnBM (Rp)",isMarket,"Isi sebelum dikurangi diskon dan biaya marketplace. Tambahkan ongkir bila memakai kurir toko sendiri. Omzet Rp500 juta dihitung dari semua toko, online dan fisik."),
         flag("splitPay","Bagian dari transaksi yang nilai sebenarnya di atas batas pengecualian",v=>!!limit22(v)),
-        {...NPWP("Tidak memiliki NPWP (hanya untuk objek yang dikenai tambahan 100%)"),show:v=>!isCrypto(v)&&!v.kode.startsWith("22-40")}
+        {...NPWP("Tidak memiliki NPWP (hanya untuk objek yang dikenai tambahan 100%)"),show:v=>!isCrypto(v)&&!isMarket(v)&&!v.kode.startsWith("22-40")}
       ],
       compute: compute22,
       describe: v => findName(PPH22, v.kode)
